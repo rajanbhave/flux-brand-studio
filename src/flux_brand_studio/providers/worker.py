@@ -1,10 +1,13 @@
-"""Single-GPU worker with explicit state machine, strict FIFO micro-batching, and safe LoRA registry."""
+"""Single-GPU worker with serialized executor, strict FIFO micro-batching, and safe LoRA registry."""
 
 from __future__ import annotations
 
 import asyncio
 import base64
+import concurrent.futures
 import contextlib
+import functools
+import hashlib
 import random
 import time
 import uuid
@@ -65,7 +68,7 @@ class DiffusersFluxBackend:
         self._torch_compile = torch_compile
         self._hf_token = hf_token or None
         self._pipe: Any = None
-        self._loaded_adapters: set[str] = set()
+        self._loaded_adapter_hashes: dict[str, str] = {}
         self._device: str = "cpu"
 
     def load_pipeline(self) -> None:
@@ -86,17 +89,22 @@ class DiffusersFluxBackend:
                 self._pipe.transformer, mode="reduce-overhead", fullgraph=False
             )
 
-    def set_lora(self, lora_id: str, adapter_path: Path, scale: float) -> None:
+    def set_lora(
+        self, lora_id: str, adapter_path: Path, scale: float, *, sha256: str | None = None
+    ) -> None:
         self.load_pipeline()
-        if lora_id not in self._loaded_adapters:
+        version_key = sha256 or str(adapter_path)
+        if self._loaded_adapter_hashes.get(lora_id) != version_key:
+            if lora_id in self._loaded_adapter_hashes and hasattr(self._pipe, "delete_adapters"):
+                self._pipe.delete_adapters(lora_id)
             self._pipe.load_lora_weights(str(adapter_path), adapter_name=lora_id)
-            self._loaded_adapters.add(lora_id)
+            self._loaded_adapter_hashes[lora_id] = version_key
         if hasattr(self._pipe, "enable_lora"):
             self._pipe.enable_lora()
         self._pipe.set_adapters([lora_id], adapter_weights=[scale])
 
     def clear_lora(self) -> None:
-        if self._pipe is not None and self._loaded_adapters:
+        if self._pipe is not None and self._loaded_adapter_hashes:
             self._pipe.disable_lora()
 
     def generate_batch(
@@ -126,18 +134,24 @@ class DiffusersFluxBackend:
         return list(result.images)
 
 
+@dataclass(frozen=True)
+class AdapterEntry:
+    path: Path
+    sha256: str
+
+
 class AdapterRegistry:
     """Server-controlled LoRA manifest confined strictly inside lora_dir."""
 
     def __init__(self, lora_dir: Path) -> None:
         self._lora_dir = lora_dir.resolve()
-        self._adapters: dict[str, Path] = {}
+        self._adapters: dict[str, AdapterEntry] = {}
 
     @property
     def lora_dir(self) -> Path:
         return self._lora_dir
 
-    def _validate_relative_path(self, filename: str) -> Path:
+    def _validate_relative_path(self, filename: str | Path) -> Path:
         rel = Path(filename)
         if rel.is_absolute() or ".." in rel.parts:
             raise AdapterSecurityError("Adapter filename must be a relative path within LORA_DIR.")
@@ -150,31 +164,46 @@ class AdapterRegistry:
             raise AdapterNotFoundError(f"Adapter weights file not found under LORA_DIR: {filename}")
         return candidate
 
-    def register(self, lora_id: str, filename: str) -> Path:
+    @staticmethod
+    def _file_sha256(path: Path) -> str:
+        h = hashlib.sha256()
+        with path.open("rb") as fh:
+            for chunk in iter(lambda: fh.read(65536), b""):
+                h.update(chunk)
+        return h.hexdigest()[:16]
+
+    def register(self, lora_id: str, filename: str | Path) -> Path:
         resolved = self._validate_relative_path(filename)
-        self._adapters[lora_id] = resolved
+        digest = self._file_sha256(resolved)
+        self._adapters[lora_id] = AdapterEntry(path=resolved, sha256=digest)
         return resolved
 
-    def get(self, lora_id: str) -> Path:
-        path = self._adapters.get(lora_id)
-        if path is None:
+    def get(self, lora_id: str) -> AdapterEntry:
+        entry = self._adapters.get(lora_id)
+        if entry is None:
             raise AdapterNotFoundError(f"LoRA adapter '{lora_id}' is not registered.")
-        return path
+        return entry
 
     def list_ids(self) -> list[str]:
         return sorted(self._adapters.keys())
 
+    def hashes_map(self) -> dict[str, str]:
+        return {k: v.sha256 for k, v in sorted(self._adapters.items())}
+
     def scan_manifest(self) -> list[str]:
-        """Auto-register <lora_id>/pytorch_lora_weights.safetensors or <lora_id>.safetensors inside LORA_DIR."""
+        """Auto-register validated .safetensors adapters inside LORA_DIR."""
         if not self._lora_dir.is_dir():
             return []
         for entry in sorted(self._lora_dir.iterdir()):
             if entry.is_file() and entry.suffix == ".safetensors":
-                self._adapters.setdefault(entry.stem, entry.resolve())
+                with contextlib.suppress(AdapterSecurityError, AdapterNotFoundError):
+                    if entry.stem not in self._adapters:
+                        self.register(entry.stem, entry.name)
             elif entry.is_dir():
-                weights = entry / "pytorch_lora_weights.safetensors"
-                if weights.is_file() and weights.resolve().is_relative_to(self._lora_dir):
-                    self._adapters.setdefault(entry.name, weights.resolve())
+                rel = Path(entry.name) / "pytorch_lora_weights.safetensors"
+                with contextlib.suppress(AdapterSecurityError, AdapterNotFoundError):
+                    if entry.name not in self._adapters:
+                        self.register(entry.name, rel)
         return self.list_ids()
 
 
@@ -189,7 +218,7 @@ class _QueuedItem:
 
 
 class FluxGPUWorker:
-    """Single-worker async GPU scheduler with bounded queue and contiguous FIFO micro-batching."""
+    """Single-worker async GPU scheduler with serialized executor and contiguous FIFO micro-batching."""
 
     def __init__(
         self,
@@ -202,18 +231,21 @@ class FluxGPUWorker:
         self._settings = settings
         self._pricing = pricing or load_pricing_config()
         self._max_queue_size = max(1, settings.max_queue_size)
-        self._max_batch_size = max(1, settings.max_batch_size)
+        self._max_batch_size = min(4, max(1, settings.max_batch_size))
         self._micro_batch_window_s = max(0.0, settings.micro_batch_window_ms / 1000.0)
         self._registry = AdapterRegistry(settings.lora_dir)
         self._registry.scan_manifest()
 
-        self._queue: asyncio.Queue[_QueuedItem] = asyncio.Queue()
+        self._queue: asyncio.Queue[_QueuedItem] = asyncio.Queue(maxsize=self._max_queue_size)
         self._overflow_item: _QueuedItem | None = None
+        self._lifecycle_lock = asyncio.Lock()
+        self._stop_event = asyncio.Event()
+        self._executor: concurrent.futures.ThreadPoolExecutor | None = None
         self._worker_task: asyncio.Task[None] | None = None
         self._state: WorkerState = "STOPPED"
         self._last_error: str | None = None
         self._cold_start: bool = True
-        self._current_adapter: tuple[str | None, float] = (None, 0.0)
+        self._current_adapter: tuple[str | None, str | None, float] = (None, None, 0.0)
 
     @property
     def state(self) -> WorkerState:
@@ -232,23 +264,32 @@ class FluxGPUWorker:
         return float(inst.get("on_demand_hourly", 1.861))
 
     async def start(self) -> None:
-        if self._worker_task is not None and not self._worker_task.done():
-            return
-        self._state = "STARTING"
-        self._last_error = None
-        self._worker_task = asyncio.create_task(self._run_loop(), name="flux-gpu-worker")
-        self._state = "READY"
+        async with self._lifecycle_lock:
+            if self._worker_task is not None and not self._worker_task.done():
+                return
+            self._state = "STARTING"
+            self._last_error = None
+            self._stop_event = asyncio.Event()
+            self._executor = concurrent.futures.ThreadPoolExecutor(
+                max_workers=1, thread_name_prefix="flux-gpu"
+            )
+            self._worker_task = asyncio.create_task(self._run_loop(), name="flux-gpu-worker")
+            self._state = "READY"
 
     async def stop(self) -> None:
-        if self._state in ("STOPPED", "DRAINING"):
-            return
-        self._state = "DRAINING"
-        if self._worker_task is not None:
-            self._worker_task.cancel()
-            with contextlib.suppress(asyncio.CancelledError):
+        async with self._lifecycle_lock:
+            if self._state == "STOPPED":
+                return
+            self._state = "DRAINING"
+            self._stop_event.set()
+            if self._worker_task is not None:
                 await self._worker_task
-        self._fail_pending(WorkerUnavailableError("GPU worker is shutting down."))
-        self._state = "STOPPED"
+                self._worker_task = None
+            self._fail_pending(WorkerUnavailableError("GPU worker is shutting down."))
+            if self._executor is not None:
+                self._executor.shutdown(wait=True)
+                self._executor = None
+            self._state = "STOPPED"
 
     def _fail_pending(self, exc: Exception) -> None:
         if self._overflow_item is not None:
@@ -259,6 +300,12 @@ class FluxGPUWorker:
             item = self._queue.get_nowait()
             if not item.future.done():
                 item.future.set_exception(exc)
+
+    async def _run_in_gpu_thread(self, fn: Any, *args: Any, **kwargs: Any) -> Any:
+        assert self._executor is not None
+        loop = asyncio.get_running_loop()
+        call = functools.partial(fn, *args, **kwargs)
+        return await loop.run_in_executor(self._executor, call)
 
     def register_adapter(self, lora_id: str, filename: str) -> Path:
         return self._registry.register(lora_id, filename)
@@ -300,33 +347,71 @@ class FluxGPUWorker:
             future=loop.create_future(),
             batch_key=batch_key,
         )
-        self._queue.put_nowait(item)
+        try:
+            self._queue.put_nowait(item)
+        except asyncio.QueueFull as exc:
+            raise QueueFullError(
+                f"GPU worker queue is full (max_queue_size={self._max_queue_size}); retry later."
+            ) from exc
         return await item.future
 
-    async def _next_active_item(self) -> _QueuedItem:
+    async def _get_or_stop(self, timeout: float | None = None) -> _QueuedItem | None:
+        if self._stop_event.is_set():
+            return None
+        get_task = asyncio.create_task(self._queue.get())
+        stop_task = asyncio.create_task(self._stop_event.wait())
+        try:
+            done, pending = await asyncio.wait(
+                {get_task, stop_task},
+                timeout=timeout,
+                return_when=asyncio.FIRST_COMPLETED,
+            )
+            for p in pending:
+                p.cancel()
+                with contextlib.suppress(asyncio.CancelledError):
+                    await p
+            if get_task in done and not get_task.cancelled():
+                return get_task.result()
+            return None
+        except BaseException:
+            for t in (get_task, stop_task):
+                if not t.done():
+                    t.cancel()
+                    with contextlib.suppress(asyncio.CancelledError):
+                        await t
+            raise
+
+    async def _next_active_item(self) -> _QueuedItem | None:
         while True:
+            if self._stop_event.is_set():
+                return None
             if self._overflow_item is not None:
                 item = self._overflow_item
                 self._overflow_item = None
             else:
-                item = await self._queue.get()
+                item = await self._get_or_stop()
+                if item is None:
+                    return None
             if not item.future.cancelled():
                 return item
 
     async def _collect_batch(self) -> list[_QueuedItem]:
         lead = await self._next_active_item()
+        if lead is None:
+            return []
         batch = [lead]
         if self._max_batch_size <= 1:
             return batch
 
         deadline = time.monotonic() + self._micro_batch_window_s
         while len(batch) < self._max_batch_size:
+            if self._stop_event.is_set():
+                break
             remaining = deadline - time.monotonic()
             if remaining <= 0:
                 break
-            try:
-                candidate = await asyncio.wait_for(self._queue.get(), timeout=remaining)
-            except TimeoutError:
+            candidate = await self._get_or_stop(timeout=remaining)
+            if candidate is None:
                 break
             if candidate.future.cancelled():
                 continue
@@ -338,37 +423,67 @@ class FluxGPUWorker:
         return batch
 
     async def _activate_adapter_if_needed(self, lora_id: str | None, lora_scale: float) -> float:
-        target = (lora_id, lora_scale if lora_id is not None else 0.0)
+        if lora_id is None:
+            target: tuple[str | None, str | None, float] = (None, None, 0.0)
+            entry = None
+        else:
+            entry = self._registry.get(lora_id)
+            target = (lora_id, entry.sha256, lora_scale)
+
         if target == self._current_adapter:
             return 0.0
 
         t0 = time.monotonic()
         try:
-            if lora_id is None:
-                await asyncio.to_thread(self._backend.clear_lora)
+            if lora_id is None or entry is None:
+                await self._run_in_gpu_thread(self._backend.clear_lora)
             else:
-                path = self._registry.get(lora_id)
-                await asyncio.to_thread(self._backend.set_lora, lora_id, path, lora_scale)
+                try:
+                    await self._run_in_gpu_thread(
+                        self._backend.set_lora, lora_id, entry.path, lora_scale, sha256=entry.sha256
+                    )
+                except TypeError:
+                    await self._run_in_gpu_thread(
+                        self._backend.set_lora, lora_id, entry.path, lora_scale
+                    )
         except Exception as exc:
-            # Attempt best-effort rollback to previous adapter state on failure.
-            prev_id, prev_scale = self._current_adapter
+            prev_id, prev_sha, prev_scale = self._current_adapter
             try:
                 if prev_id is None:
-                    await asyncio.to_thread(self._backend.clear_lora)
+                    await self._run_in_gpu_thread(self._backend.clear_lora)
                 else:
-                    prev_path = self._registry.get(prev_id)
-                    await asyncio.to_thread(self._backend.set_lora, prev_id, prev_path, prev_scale)
-            except Exception:
-                pass
+                    prev_entry = self._registry.get(prev_id)
+                    try:
+                        await self._run_in_gpu_thread(
+                            self._backend.set_lora, prev_id, prev_entry.path, prev_scale, sha256=prev_sha
+                        )
+                    except TypeError:
+                        await self._run_in_gpu_thread(
+                            self._backend.set_lora, prev_id, prev_entry.path, prev_scale
+                        )
+            except Exception as rollback_exc:
+                raise WorkerUnavailableError(
+                    f"Adapter activation failed for {lora_id} ({exc}) and rollback failed ({rollback_exc})"
+                ) from rollback_exc
             raise WorkerUnavailableError(f"Adapter activation failed for {lora_id}: {exc}") from exc
 
         self._current_adapter = target
         return (time.monotonic() - t0) * 1000.0
 
     async def _run_loop(self) -> None:
+        active_batch: list[_QueuedItem] = []
         try:
-            while True:
+            while not self._stop_event.is_set():
                 batch = await self._collect_batch()
+                if not batch:
+                    break
+                if self._stop_event.is_set():
+                    stop_err = WorkerUnavailableError("GPU worker is shutting down.")
+                    for item in batch:
+                        if not item.future.done():
+                            item.future.set_exception(stop_err)
+                    break
+
                 active_batch = [item for item in batch if not item.future.cancelled()]
                 if not active_batch:
                     continue
@@ -380,9 +495,14 @@ class FluxGPUWorker:
                     adapter_switch_ms = await self._activate_adapter_if_needed(
                         lead.req.lora_id, lead.req.lora_scale
                     )
+                    # Re-check cancellations right after awaiting adapter activation.
+                    active_batch = [item for item in active_batch if not item.future.cancelled()]
+                    if not active_batch:
+                        continue
+
                     was_cold = self._cold_start
                     t_inf_0 = time.monotonic()
-                    images = await asyncio.to_thread(
+                    images = await self._run_in_gpu_thread(
                         self._backend.generate_batch,
                         prompts=[item.req.prompt for item in active_batch],
                         seeds=[item.effective_seed for item in active_batch],
@@ -415,7 +535,7 @@ class FluxGPUWorker:
                         resp = GenerateResponse(
                             request_id=item.request_id,
                             provider="self_hosted",
-                            model=item.req.model or self._backend.model_id,
+                            model=self._backend.model_id,
                             lora_id=item.req.lora_id,
                             requested_seed=item.req.seed,
                             effective_seed=item.effective_seed,
@@ -438,6 +558,7 @@ class FluxGPUWorker:
                             ),
                         )
                         item.future.set_result((png_bytes, resp))
+                    active_batch = []
 
                 except Exception as exc:
                     err = (
@@ -450,7 +571,13 @@ class FluxGPUWorker:
                     for item in active_batch:
                         if not item.future.done():
                             item.future.set_exception(err)
+                    active_batch = []
                     self._fail_pending(err)
                     return
-        except asyncio.CancelledError:
-            return
+        finally:
+            if active_batch:
+                err = WorkerUnavailableError("GPU worker stopped before batch settled.")
+                for item in active_batch:
+                    if not item.future.done():
+                        item.future.set_exception(err)
+            self._fail_pending(WorkerUnavailableError("GPU worker stopped."))

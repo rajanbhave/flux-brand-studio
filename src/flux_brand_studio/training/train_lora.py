@@ -1,13 +1,15 @@
-"""FLUX.1-dev LoRA trainer using diffusers flow-matching math and peft adapters."""
+"""FLUX.1-dev LoRA trainer using diffusers flow-matching math and native adapter serialization."""
 
 from __future__ import annotations
 
 import json
 import math
+import sys
 import time
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
+import numpy as np
 from pydantic import BaseModel, Field
 
 from flux_brand_studio.config import load_pricing_config
@@ -31,8 +33,8 @@ class LoraTrainingConfig(BaseModel):
     )
     max_train_steps: int = Field(default=800, ge=1, le=20000)
     learning_rate: float = Field(default=1e-4, gt=0.0, le=1e-2)
-    batch_size: int = Field(default=1, ge=1, le=8)
-    gradient_accumulation_steps: int = Field(default=1, ge=1, le=16)
+    batch_size: Literal[1] = 1
+    gradient_accumulation_steps: Literal[1] = 1
     guidance_scale: float = Field(default=1.0, ge=0.0, le=10.0)
     seed: int = 42
     gradient_checkpointing: bool = True
@@ -42,16 +44,39 @@ class LoraTrainingConfig(BaseModel):
     brand_config_path: Path | None = None
 
 
-def _calculate_shift(
+def calculate_flux_shift(
     image_seq_len: int,
     base_seq_len: int = 256,
     max_seq_len: int = 4096,
     base_shift: float = 0.5,
     max_shift: float = 1.15,
 ) -> float:
+    """Linearly interpolate resolution-dependent mu shift used by FLUX FlowMatch scheduler."""
     m = (max_shift - base_shift) / (max_seq_len - base_seq_len)
     b = base_shift - m * base_seq_len
     return image_seq_len * m + b
+
+
+def compute_shifted_sigmas(
+    indices: np.ndarray,
+    *,
+    num_train_timesteps: int,
+    image_seq_len: int,
+) -> np.ndarray:
+    """Compute shifted sigmas matching FlowMatchEulerDiscreteScheduler so noise and timestep align."""
+    mu = calculate_flux_shift(image_seq_len)
+    base_sigmas = np.linspace(1.0, 1.0 / num_train_timesteps, num_train_timesteps, dtype=np.float64)
+    exp_mu = math.exp(mu)
+    shifted = exp_mu / (exp_mu + (1.0 / base_sigmas - 1.0))
+    return shifted[indices]
+
+
+def pack_latents_2x2(latents: np.ndarray) -> np.ndarray:
+    """CPU reference for FLUX 2x2 latent packing: [B, C, H, W] -> [B, (H//2)*(W//2), C*4]."""
+    bsz, channels, height, width = latents.shape
+    reshaped = latents.reshape(bsz, channels, height // 2, 2, width // 2, 2)
+    permuted = reshaped.transpose(0, 2, 4, 1, 3, 5)
+    return permuted.reshape(bsz, (height // 2) * (width // 2), channels * 4)
 
 
 def _get_host_ram_mb() -> float:
@@ -59,9 +84,6 @@ def _get_host_ram_mb() -> float:
         import resource
 
         usage = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
-        # Linux reports KiB; macOS reports bytes.
-        import sys
-
         return round(usage / (1024 * 1024) if sys.platform == "darwin" else usage / 1024, 2)
     except Exception:
         return 0.0
@@ -91,19 +113,20 @@ def train_flux_lora(
         out_file.write_text(json.dumps(resolved, indent=2), encoding="utf-8")
         return resolved
 
-    import numpy as np
     import torch
     from diffusers import FluxPipeline
     from diffusers.training_utils import (
         compute_density_for_timestep_sampling,
         compute_loss_weighting_for_sd3,
     )
-    from peft import LoraConfig, get_peft_model
+    from peft import LoraConfig
+    from peft.utils import get_peft_model_state_dict
     from PIL import Image
 
     if not torch.cuda.is_available():
         raise RuntimeError("CUDA GPU is required for real LoRA training (use --dry-run on CPU).")
 
+    t0 = time.monotonic()
     torch.manual_seed(cfg.seed)
     device = torch.device("cuda")
     dtype = torch.bfloat16
@@ -112,7 +135,7 @@ def train_flux_lora(
     manifest = json.loads((cfg.dataset_dir / "manifest.json").read_text(encoding="utf-8"))
     train_records = [r for r in manifest["items"] if r.get("split") != "reference"]
 
-    # Load full pipeline briefly to pre-encode text embeddings and VAE latents, then unload encoders.
+    # Pre-encode text embeddings and VAE latents, then release encoders before transformer training.
     pipe = FluxPipeline.from_pretrained(cfg.model_id, torch_dtype=dtype, token=token)
     pipe.vae.to(device)
     pipe.text_encoder.to(device)
@@ -150,7 +173,7 @@ def train_flux_lora(
             )
 
     transformer = pipe.transformer
-    scheduler = pipe.scheduler
+    num_train_timesteps = int(pipe.scheduler.config.num_train_timesteps)
     del pipe.vae, pipe.text_encoder, pipe.text_encoder_2
     del pipe
     torch.cuda.empty_cache()
@@ -167,7 +190,7 @@ def train_flux_lora(
         init_lora_weights="gaussian",
         target_modules=cfg.target_modules,
     )
-    transformer = get_peft_model(transformer, lora_cfg)
+    transformer.add_adapter(lora_cfg)
     trainable_params = [p for p in transformer.parameters() if p.requires_grad]
 
     if cfg.use_8bit_adam:
@@ -189,7 +212,6 @@ def train_flux_lora(
         before_lora = {n: p.detach().clone() for n, p in transformer.named_parameters() if p.requires_grad}
         frozen_sample = next((p.detach().clone() for p in transformer.parameters() if not p.requires_grad), None)
 
-    t0 = time.monotonic()
     loss_path = cfg.output_dir / "loss_history.jsonl"
     losses: list[float] = []
     transformer.train()
@@ -211,18 +233,18 @@ def train_flux_lora(
                 logit_mean=0.0,
                 logit_std=1.0,
             )
-            indices = (u * scheduler.config.num_train_timesteps).long()
-            timesteps = scheduler.timesteps[indices].to(device=device)
-
+            indices = (u * num_train_timesteps).long().clamp(0, num_train_timesteps - 1).cpu().numpy()
             image_seq_len = (h_lat // 2) * (w_lat // 2)
-            mu = _calculate_shift(image_seq_len)
-            sigmas_full = torch.linspace(1.0, 1.0 / scheduler.config.num_train_timesteps, scheduler.config.num_train_timesteps)
-            exp_mu = math.exp(mu)
-            sigmas_shifted = exp_mu / (exp_mu + (1.0 / sigmas_full - 1.0))
-            sigmas = sigmas_shifted[indices].to(device=device, dtype=dtype).view(bsz, 1, 1, 1)
+            shifted_sigmas_np = compute_shifted_sigmas(
+                indices, num_train_timesteps=num_train_timesteps, image_seq_len=image_seq_len
+            )
+            sigmas_1d = torch.from_numpy(shifted_sigmas_np).to(device=device, dtype=dtype)
+            sigmas = sigmas_1d.view(bsz, 1, 1, 1)
 
+            # Both noise interpolation and transformer timestep use the same shifted sigma schedule.
             noisy_latents = (1.0 - sigmas) * latents + sigmas * noise
             packed_noisy = FluxPipeline._pack_latents(noisy_latents, bsz, channels, h_lat, w_lat)
+            packed_target = FluxPipeline._pack_latents(noise - latents, bsz, channels, h_lat, w_lat)
             latent_image_ids = FluxPipeline._prepare_latent_image_ids(
                 bsz, h_lat // 2, w_lat // 2, device, dtype
             )
@@ -233,7 +255,7 @@ def train_flux_lora(
 
             model_pred = transformer(
                 hidden_states=packed_noisy,
-                timestep=timesteps / 1000.0,
+                timestep=sigmas_1d,
                 guidance=guidance_tensor,
                 pooled_projections=pooled_prompt_embeds,
                 encoder_hidden_states=prompt_embeds,
@@ -242,22 +264,20 @@ def train_flux_lora(
                 return_dict=False,
             )[0]
 
-            model_pred_unpacked = FluxPipeline._unpack_latents(
-                model_pred,
-                height=cfg.resolution,
-                width=cfg.resolution,
-                vae_scale_factor=16,
-            )
-            target = noise - latents
+            # Compute velocity loss directly in packed space so shape matches across all resolutions.
             weighting = compute_loss_weighting_for_sd3(weighting_scheme="logit_normal", sigmas=sigmas)
-            loss = torch.mean(
-                weighting.float() * (model_pred_unpacked.float() - target.float()) ** 2
-            )
+            weighting_packed = weighting.reshape(bsz, 1, 1)
+            loss = torch.mean(weighting_packed.float() * (model_pred.float() - packed_target.float()) ** 2)
 
             if not torch.isfinite(loss):
                 raise RuntimeError(f"Non-finite training loss encountered at step {step}: {loss.item()}")
 
             loss.backward()
+            if smoke_test:
+                for p in trainable_params:
+                    if p.grad is None or not torch.isfinite(p.grad).all():
+                        raise RuntimeError("Smoke test failed: missing or non-finite LoRA gradient.")
+
             torch.nn.utils.clip_grad_norm_(trainable_params, 1.0)
             optimizer.step()
             lr_scheduler.step()
@@ -280,15 +300,15 @@ def train_flux_lora(
             if not torch.equal(frozen_sample, current_frozen):
                 raise RuntimeError("Smoke test failed: frozen base weight changed.")
 
-    duration_s = round(time.monotonic() - t0, 2)
-    unwrapped = transformer.get_base_model() if hasattr(transformer, "get_base_model") else transformer
-    from diffusers.utils import convert_state_dict_to_diffusers
-    from peft.utils import get_peft_model_state_dict
-
-    lora_state_dict = convert_state_dict_to_diffusers(get_peft_model_state_dict(transformer))
+    lora_state_dict = get_peft_model_state_dict(transformer)
     FluxPipeline.save_lora_weights(save_directory=str(cfg.output_dir), transformer_lora_layers=lora_state_dict)
-    del unwrapped
 
+    if smoke_test:
+        reloaded_sd = FluxPipeline.lora_state_dict(str(cfg.output_dir))
+        if not reloaded_sd:
+            raise RuntimeError("Smoke test failed: saved LoRA weights reloaded empty.")
+
+    duration_s = round(time.monotonic() - t0, 2)
     pricing = load_pricing_config()
     inst = pricing.get("aws_ec2", {}).get("instances", {}).get(cfg.gpu_instance_type, {})
     hourly = float(inst.get("on_demand_hourly", 1.861))

@@ -11,7 +11,7 @@ INSTANCE_TYPE="g6e.xlarge"
 BILLING_MODE="on-demand"
 EBS_GB=150
 PROJECT_TAG="flux-brand-studio"
-RUN_ID="run-$(date -u +%Y%m%d%H%M%S)"
+RUN_ID="run-$(date -u +%Y%m%d%H%M%S)-$$"
 STATE_FILE=".aws-run-${RUN_ID}.json"
 
 while [[ $# -gt 0 ]]; do
@@ -31,6 +31,12 @@ if [[ -z "${PROFILE}" ]]; then
   exit 1
 fi
 
+case "${INSTANCE_TYPE}" in
+  g6e.xlarge) REQUIRED_VCPUS=4 ;;
+  g6e.2xlarge) REQUIRED_VCPUS=8 ;;
+  *) echo "Unsupported instance type: ${INSTANCE_TYPE} (use g6e.xlarge or g6e.2xlarge)" >&2; exit 1 ;;
+esac
+
 AWS_ARGS=(--profile "${PROFILE}" --region "${REGION}")
 
 echo "[1/4] Checking G/VT vCPU service quota in ${REGION}..."
@@ -41,7 +47,11 @@ fi
 QUOTA_VAL="$(aws "${AWS_ARGS[@]}" service-quotas get-service-quota \
   --service-code ec2 --quota-code "${QUOTA_CODE}" \
   --query 'Quota.Value' --output text 2>/dev/null || echo "0")"
-echo "  Quota ${QUOTA_CODE} value: ${QUOTA_VAL} vCPUs (g6e.xlarge needs 4, g6e.2xlarge needs 8)"
+echo "  Quota ${QUOTA_CODE} value: ${QUOTA_VAL} vCPUs (required: ${REQUIRED_VCPUS})"
+if awk -v q="${QUOTA_VAL}" -v req="${REQUIRED_VCPUS}" 'BEGIN { exit !(q + 0 < req) }'; then
+  echo "Error: insufficient ${BILLING_MODE} G/VT vCPU quota (${QUOTA_VAL} < ${REQUIRED_VCPUS}). Request a quota increase first." >&2
+  exit 1
+fi
 
 echo "[2/4] Resolving latest AWS Deep Learning Base OSS Nvidia Driver GPU AMI (Ubuntu 22.04)..."
 AMI_ID="$(aws "${AWS_ARGS[@]}" ssm get-parameter \
@@ -60,12 +70,10 @@ INSTANCE_ID="$(aws "${AWS_ARGS[@]}" ec2 run-instances \
   --instance-type "${INSTANCE_TYPE}" \
   --block-device-mappings "[{\"DeviceName\":\"/dev/sda1\",\"Ebs\":{\"VolumeSize\":${EBS_GB},\"VolumeType\":\"gp3\",\"DeleteOnTermination\":true}}]" \
   --tag-specifications "ResourceType=instance,Tags=[{Key=Name,Value=${PROJECT_TAG}-${RUN_ID}},{Key=Project,Value=${PROJECT_TAG}},{Key=RunId,Value=${RUN_ID}}]" "ResourceType=volume,Tags=[{Key=Project,Value=${PROJECT_TAG}},{Key=RunId,Value=${RUN_ID}}]" \
-  "${MARKET_ARGS[@]}" \
+  ${MARKET_ARGS[@]+"${MARKET_ARGS[@]}"} \
   --query 'Instances[0].InstanceId' --output text)"
 
-echo "[4/4] Waiting for instance ${INSTANCE_ID} to reach running state..."
-aws "${AWS_ARGS[@]}" ec2 wait instance-running --instance-ids "${INSTANCE_ID}"
-
+# Persist run state immediately before waiting so teardown can recover even if wait fails.
 cat > "${STATE_FILE}" <<EOF
 {
   "run_id": "${RUN_ID}",
@@ -77,12 +85,15 @@ cat > "${STATE_FILE}" <<EOF
 }
 EOF
 
+echo "[4/4] Waiting for instance ${INSTANCE_ID} to reach running state..."
+aws "${AWS_ARGS[@]}" ec2 wait instance-running --instance-ids "${INSTANCE_ID}"
+
 echo ""
 echo "Instance ready: ${INSTANCE_ID} (state recorded in ${STATE_FILE})"
 echo ""
-echo "Next steps:"
+echo "Next steps (requires an IAM instance profile with AmazonSSMManagedInstanceCore attached to EC2):"
 echo "  1. Open SSM session: aws --profile ${PROFILE} --region ${REGION} ssm start-session --target ${INSTANCE_ID}"
 echo "  2. Port-forward local 8000 safely via SSM:"
 echo "     aws --profile ${PROFILE} --region ${REGION} ssm start-session --target ${INSTANCE_ID} --document-name AWS-StartPortForwardingSession --parameters '{\"portNumber\":[\"8000\"],\"localPortNumber\":[\"8000\"]}'"
 echo "  3. Teardown when finished:"
-echo "     AWS_PROFILE=${PROFILE} bash infra/aws/teardown_g6e.sh --run-id ${RUN_ID} --yes"
+echo "     AWS_PROFILE=${PROFILE} bash infra/aws/teardown_g6e.sh --region ${REGION} --run-id ${RUN_ID} --yes"

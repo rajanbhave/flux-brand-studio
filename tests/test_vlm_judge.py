@@ -9,6 +9,7 @@ from typing import Any
 from PIL import Image
 
 from flux_brand_studio.config import Settings
+from flux_brand_studio.errors import VLMJudgeError
 from flux_brand_studio.evaluation.vlm_judge import (
     BedrockVLMJudge,
     build_balanced_pairwise_schedule,
@@ -167,10 +168,12 @@ def test_balanced_pairwise_schedule_and_remapping_all_three_winners() -> None:
     assert r_unflipped.overall_winner == "tie"
 
     # Flipped: image_1=lora, image_2=base
+    img_a = _make_png((256, 256), noisy=False)
+    img_b = _make_png((256, 256), noisy=True)
     r_flipped = judge.judge_pairwise(
         prompt_id="p1",
-        image_a=img,
-        image_b=img,
+        image_a=img_a,
+        image_b=img_b,
         label_a="base",
         label_b="lora",
         subject_prompt="test",
@@ -182,3 +185,19 @@ def test_balanced_pairwise_schedule_and_remapping_all_three_winners() -> None:
     assert r_flipped.adherence_winner == "lora"
     assert r_flipped.style_winner == "base"
     assert r_flipped.overall_winner == "tie"
+    # Confirm distinct candidate bytes actually swapped in the Bedrock payload.
+    flipped_blocks = [b["image"]["source"]["bytes"] for b in fake.calls[1]["messages"][0]["content"] if "image" in b]
+    assert flipped_blocks[1] == img_b
+    assert flipped_blocks[2] != img_b
+
+
+def test_judge_preflight_catches_retired_model() -> None:
+    import pytest
+
+    class BrokenBedrock:
+        def converse(self, **kwargs: Any) -> dict[str, Any]:
+            raise RuntimeError("ResourceNotFoundException: Model retired")
+
+    judge = BedrockVLMJudge(Settings(), bedrock_client=BrokenBedrock())
+    with pytest.raises(VLMJudgeError, match="preflight failed"):
+        judge.preflight()

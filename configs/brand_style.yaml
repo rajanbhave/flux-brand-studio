@@ -2,7 +2,7 @@ brand_name: "KOVA Press"
 style_name: "Woodblock Editorial Print"
 trigger_phrase: "kovapress style"
 description: >
-  Flat multi-block woodblock editorial print aesthetic inspired by classic ukiyo-e and
+  Flat 3-ink woodblock editorial print aesthetic inspired by classic ukiyo-e and
   mid-century risograph printmaking. Characterized by bold carved dark keyline contours,
   flat mineral pigment ink planes, visible warm cream washi paper texture, crisp negative
   space, and zero photorealistic shading or glossy 3D gradients.
@@ -11,24 +11,29 @@ palette:
   paper_cream: "#F5EFE0"
   indigo_ink: "#1B3B8B"
   vermilion_ink: "#E63E26"
-  ochre_sand: "#D4A359"
   sumi_keyline: "#1E1C1A"
+  overprint_plum_note: "#3D1F47 (only as natural overlap of indigo and vermilion inks)"
 
 visual_invariants:
-  - "carved dark ink keyline outlines defining shapes cleanly"
-  - "flat matte pigment color blocks with minimal smooth 3D gradients"
+  - "carved dark sumi ink keyline outlines defining shapes cleanly"
+  - "flat matte 3-ink pigment color blocks with minimal smooth 3D gradients"
   - "visible fibrous cream washi or cotton printmaking paper grain"
   - "deliberate graphic composition with balanced negative space"
   - "zero photographic realism, lens bokeh, or glossy CGI reflections"
 
 full_brand_prompt_suffix: >
-  in traditional woodblock editorial print style, bold carved dark sumi ink keyline outlines,
-  flat matte indigo blue and warm vermilion mineral pigment color blocks, visible textured
+  in traditional 3-ink woodblock editorial print style, bold carved dark sumi ink keyline
+  outlines, flat matte indigo blue and warm vermilion mineral pigment blocks on textured
   cream washi paper grain, graphic printmaking composition, crisp negative space, no photorealism
 
 judge_rubric_criteria:
-  - "Keyline contours: clear carved ink outlines separating forms cleanly"
-  - "Flat pigment planes: matte color fills rather than photographic lighting or 3D shading"
+  - "Keyline contours: clear carved sumi ink outlines separating forms cleanly"
+  - "3-ink palette & flat planes: matte indigo and vermilion pigment blocks (plum only as natural overprint), not photographic lighting or 3D shading"
   - "Paper texture & ink grain: visible printmaking grain on warm cream paper background"
   - "Graphic composition: disciplined print layout with clean negative space"
   - "Anti-patterns absent: no photorealistic skin/lighting, no CGI gloss, no lens blur"
+
+eval_success_criteria:
+  min_style_delta_over_base: 0.5
+  max_adherence_drop: 0.3
+  min_pairwise_win_rate_pct: 60.0

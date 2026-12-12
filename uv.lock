@@ -615,6 +615,8 @@ dev = [
 eval-vision = [
     { name = "open-clip-torch" },
     { name = "timm" },
+    { name = "torch" },
+    { name = "transformers" },
 ]
 gpu = [
     { name = "accelerate" },
@@ -657,7 +659,9 @@ requires-dist = [
     { name = "safetensors", marker = "extra == 'gpu'", specifier = ">=0.4.5" },
     { name = "sentencepiece", marker = "extra == 'gpu'", specifier = ">=0.2.0" },
     { name = "timm", marker = "extra == 'eval-vision'", specifier = ">=1.0.9" },
+    { name = "torch", marker = "extra == 'eval-vision'", specifier = ">=2.4.0" },
     { name = "torch", marker = "extra == 'gpu'", specifier = ">=2.4.0" },
+    { name = "transformers", marker = "extra == 'eval-vision'", specifier = ">=4.46.0,<5.0.0" },
     { name = "transformers", marker = "extra == 'gpu'", specifier = ">=4.46.0,<5.0.0" },
     { name = "typer", specifier = ">=0.12.5" },
     { name = "uvicorn", extras = ["standard"], specifier = ">=0.32.0" },

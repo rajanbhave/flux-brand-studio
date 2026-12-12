@@ -145,7 +145,7 @@ class EvalSummary(BaseModel):
     candidates: list[str]
     per_candidate_means: dict[str, dict[str, float | None]]
     per_category_means: dict[str, dict[str, dict[str, float | None]]]
-    pairwise_summary: dict[str, dict[str, float | int]]
+    pairwise_summary: dict[str, dict[str, float | int | None]]
     correlations: dict[str, CorrelationStats]
     total_judge_cost_usd: float
     judge_error_count: int
@@ -158,6 +158,7 @@ class BenchmarkSample(BaseModel):
     request_index: int
     success: bool
     error: str | None = None
+    client_wall_ms: float = 0.0
     total_ms: float = 0.0
     queue_ms: float = 0.0
     inference_ms: float = 0.0
@@ -177,6 +178,7 @@ class LatencyStats(BaseModel):
     p95_ms: float | None = None
     p99_ms: float | None = None
     mean_ms: float | None = None
+    mean_client_wall_ms: float | None = None
     mean_queue_ms: float | None = None
     mean_inference_ms: float | None = None
     mean_poll_ms: float | None = None

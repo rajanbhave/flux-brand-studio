@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import threading
 import time
 from pathlib import Path
 
@@ -232,9 +233,100 @@ def test_adapter_security_and_fastapi_endpoints(tmp_path: Path) -> None:
         )
         assert missing.status_code == 404
 
-        # Invalid dimension -> 422
+        # Invalid dimension -> 422 with canonical error_code
         bad_dim = client.post(
             "/v1/generate",
             json={"provider": "self_hosted", "prompt": "test", "width": 250, "height": 256},
         )
         assert bad_dim.status_code == 422
+        assert bad_dim.json()["error_code"] == "validation_error"
+
+
+@pytest.mark.asyncio
+async def test_worker_stop_waits_for_inference_and_restart_never_overlaps(tmp_path: Path) -> None:
+    started = threading.Event()
+    release = threading.Event()
+    overlap_lock = threading.Lock()
+    active_count = 0
+    max_concurrent = 0
+
+    class BlockingBackend:
+        model_id = "blocking-flux"
+
+        def load_pipeline(self) -> None:
+            return None
+
+        def set_lora(self, lora_id: str, adapter_path: Path, scale: float) -> None:
+            return None
+
+        def clear_lora(self) -> None:
+            return None
+
+        def generate_batch(self, *, prompts, seeds, width, height, steps, guidance):  # type: ignore[no-untyped-def]
+            nonlocal active_count, max_concurrent
+            with overlap_lock:
+                active_count += 1
+                max_concurrent = max(max_concurrent, active_count)
+            started.set()
+            release.wait(timeout=2.0)
+            with overlap_lock:
+                active_count -= 1
+            return [Image.new("RGB", (width, height), (0, 0, 0)) for _ in prompts]
+
+    worker = FluxGPUWorker(BlockingBackend(), Settings(lora_dir=tmp_path, max_queue_size=4))
+    await worker.start()
+    req = GenerateRequest(provider="self_hosted", prompt="test", width=256, height=256)
+    call1 = asyncio.create_task(worker.submit(req))
+    await asyncio.to_thread(started.wait, 1.0)
+
+    stop_task = asyncio.create_task(worker.stop())
+    await asyncio.sleep(0.02)
+    assert not stop_task.done()  # stop() must wait for active executor inference, not orphan it.
+
+    release.set()
+    await stop_task
+    assert worker.state == "STOPPED"
+    _bytes, resp = await call1
+    assert resp.model == "blocking-flux"
+
+    # Restarting immediately must remain serialized (max_concurrent == 1).
+    await worker.start()
+    _b2, _r2 = await worker.submit(req)
+    await worker.stop()
+    assert max_concurrent == 1
+
+
+@pytest.mark.asyncio
+async def test_worker_symlink_escape_sha_invalidation_and_cpu_no_loop(tmp_path: Path) -> None:
+    outside = tmp_path / "outside.safetensors"
+    outside.write_bytes(b"outside")
+    lora_dir = tmp_path / "loras"
+    lora_dir.mkdir()
+    (lora_dir / "escape.safetensors").symlink_to(outside)
+    valid = lora_dir / "brand.safetensors"
+    valid.write_bytes(b"v1-weights")
+
+    backend = SpyPipelineBackend(delay_s=0.005)
+    worker = FluxGPUWorker(backend, Settings(lora_dir=lora_dir, max_batch_size=6))
+    assert worker._max_batch_size == 4  # clamped to 4
+    assert "escape" not in worker.list_adapters()
+    assert "brand" in worker.list_adapters()
+
+    await worker.start()
+    try:
+        await worker.submit(
+            GenerateRequest(provider="self_hosted", prompt="1", width=256, height=256, lora_id="brand")
+        )
+        valid.write_bytes(b"v2-weights")
+        worker.register_adapter("brand", "brand.safetensors")
+        await worker.submit(
+            GenerateRequest(provider="self_hosted", prompt="2", width=256, height=256, lora_id="brand")
+        )
+    finally:
+        await worker.stop()
+    assert backend.adapter_events == [("set_lora", "brand"), ("set_lora", "brand")]
+
+    # Default CPU create_app() must NOT wire a self-looping RemoteSelfHostedProvider.
+    cpu_app = create_app(Settings(self_hosted_mode="auto"))
+    if "self_hosted" in cpu_app.state.providers:
+        assert type(cpu_app.state.providers["self_hosted"]).__name__ != "RemoteSelfHostedProvider"

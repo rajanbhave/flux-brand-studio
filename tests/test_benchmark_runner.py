@@ -102,3 +102,22 @@ async def test_run_latency_benchmark_produces_reports_and_charts(tmp_path: Path)
     assert (tmp_path / "bench" / "bench_report.md").is_file()
     assert (tmp_path / "bench" / "latency_comparison.png").is_file()
     assert (tmp_path / "bench" / "cost_model" / "plot_cost_vs_volume.png").is_file()
+
+
+@pytest.mark.asyncio
+async def test_benchmark_all_failures_omits_cost_model(tmp_path: Path) -> None:
+    class FailingProvider(StubBenchProvider):
+        async def generate(self, req: GenerateRequest) -> tuple[bytes, GenerateResponse]:
+            raise RuntimeError("GPU unreachable")
+
+    res = await run_latency_benchmark(
+        providers={"self_hosted": FailingProvider("self_hosted")},
+        out_dir=tmp_path / "bench_fail",
+        n_warm=2,
+        concurrency_levels=(1,),
+        requests_per_concurrency=2,
+        width=256,
+        height=256,
+    )
+    assert res["cost_model"] is None
+    assert "No successful self-hosted requests completed" in (tmp_path / "bench_fail" / "bench_report.md").read_text(encoding="utf-8")

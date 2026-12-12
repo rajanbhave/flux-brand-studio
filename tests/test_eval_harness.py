@@ -11,6 +11,7 @@ import pytest
 from PIL import Image
 
 from flux_brand_studio.config import Settings
+from flux_brand_studio.errors import VLMJudgeError
 from flux_brand_studio.evaluation.harness import (
     EvalCandidateSpec,
     compute_pearson,
@@ -62,8 +63,19 @@ class StubProvider:
 
 
 class StubBedrockClient:
+    def __init__(self, *, fail_judgments: bool = False) -> None:
+        self.fail_judgments = fail_judgments
+
     def converse(self, **kwargs: Any) -> dict[str, Any]:
         text_prompt = kwargs["messages"][0]["content"][0]["text"]
+        if text_prompt == "Reply OK.":
+            return {"output": {"message": {"content": [{"text": "OK"}]}}, "stopReason": "end_turn"}
+        if self.fail_judgments:
+            return {
+                "output": {"message": {"content": [{"text": "not json"}]}},
+                "usage": {"inputTokens": 10, "outputTokens": 5},
+                "stopReason": "end_turn",
+            }
         if "Image 1 vs Image 2" in text_prompt:
             payload = {
                 "adherence_winner": "tie",
@@ -104,9 +116,33 @@ class StubVisionScorer:
 def test_correlations_handle_zero_variance_and_small_n() -> None:
     assert compute_pearson([1.0, 2.0], [1.0, 2.0]) is None
     assert compute_pearson([3.0, 3.0, 3.0], [1.0, 2.0, 3.0]) is None
-    assert compute_spearman([3.0, 3.0, 3.0], [1.0, 2.0, 3.0]) is None
+    assert compute_pearson([0.1, 0.1, 0.1], [1.0, 2.0, 3.0]) is None
+    assert compute_spearman([0.1, 0.1, 0.1], [1.0, 2.0, 3.0]) is None
     assert compute_pearson([1.0, 2.0, 3.0], [2.0, 4.0, 6.0]) == 1.0
     assert compute_spearman([1.0, 2.0, 3.0], [10.0, 20.0, 30.0]) == 1.0
+
+
+@pytest.mark.asyncio
+async def test_eval_aborts_when_all_judgments_fail(tmp_path: Path) -> None:
+    refs_dir = tmp_path / "refs"
+    refs_dir.mkdir()
+    for i in range(3):
+        (refs_dir / f"ref_{i}.png").write_bytes(_png_bytes((245, 239, 224)))
+
+    judge = BedrockVLMJudge(Settings(), bedrock_client=StubBedrockClient(fail_judgments=True), max_retries=0)
+    providers = {"self_hosted": StubProvider("self_hosted", (27, 59, 139))}
+    cands = [EvalCandidateSpec("self_hosted_lora", "self_hosted", "flux-dev", "kova", 0.9, "trigger")]
+    with pytest.raises(VLMJudgeError, match="All 2 VLM single-image judgments failed"):
+        await run_evaluation(
+            providers=providers,
+            judge=judge,
+            refs_dir=refs_dir,
+            out_dir=tmp_path / "eval_fail",
+            candidates=cands,
+            max_prompts=2,
+            width=256,
+            height=256,
+        )
 
 
 @pytest.mark.asyncio

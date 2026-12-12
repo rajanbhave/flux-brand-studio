@@ -9,7 +9,7 @@ from typing import Any
 import httpx
 
 from flux_brand_studio.config import Settings
-from flux_brand_studio.errors import UpstreamProviderError, UpstreamTimeoutError
+from flux_brand_studio.errors import StudioError, UpstreamProviderError, UpstreamTimeoutError
 from flux_brand_studio.providers.worker import FluxGPUWorker
 from flux_brand_studio.schemas import GenerateRequest, GenerateResponse
 
@@ -43,8 +43,10 @@ class LocalSelfHostedProvider:
             "provider": self.name,
             "mode": "local",
             "state": self._worker.state,
+            "model_id": self._worker._backend.model_id,
             "queue_depth": self._worker.pending_count(),
             "adapters": self._worker.list_adapters(),
+            "adapter_hashes": self._worker.registry.hashes_map(),
         }
 
     async def close(self) -> None:
@@ -78,12 +80,24 @@ class RemoteSelfHostedProvider:
             raise UpstreamProviderError(f"Remote self-hosted connection failed: {exc}") from exc
 
         if resp.status_code >= 400:
-            raise UpstreamProviderError(
-                f"Remote self-hosted returned HTTP {resp.status_code}: {resp.text[:300]}",
-                status_code=resp.status_code if resp.status_code < 500 else 502,
+            err_code = "upstream_provider_error"
+            detail = f"Remote self-hosted returned HTTP {resp.status_code}"
+            try:
+                body = resp.json()
+                if isinstance(body, dict):
+                    detail = str(body.get("detail", detail))
+                    err_code = str(body.get("error_code", err_code))
+            except ValueError:
+                pass
+            preserved_status = (
+                resp.status_code if resp.status_code in (400, 404, 422, 502, 503, 504) else 502
             )
+            raise StudioError(detail, status_code=preserved_status, error_code=err_code)
 
-        parsed = GenerateResponse.model_validate(resp.json())
+        try:
+            parsed = GenerateResponse.model_validate(resp.json())
+        except Exception as exc:  # noqa: BLE001
+            raise UpstreamProviderError(f"Invalid JSON from remote self-hosted server: {exc}") from exc
         if not parsed.image_base64:
             raise UpstreamProviderError("Remote self-hosted response omitted image_base64.")
         png_bytes = base64.b64decode(parsed.image_base64)
@@ -104,6 +118,19 @@ class RemoteSelfHostedProvider:
         resp.raise_for_status()
         data = resp.json()
         return list(data.get("providers", {}).get("self_hosted", {}).get("adapters", []))
+
+    async def get_server_metadata(self) -> dict[str, Any]:
+        """Fetch remote self_hosted model_id and adapter SHA-256 hashes when reachable."""
+        try:
+            resp = await self._client.get(f"{self._base_url}/health", timeout=5.0)
+            resp.raise_for_status()
+            sh = resp.json().get("providers", {}).get("self_hosted", {})
+            return {
+                "model_id": sh.get("model_id"),
+                "adapter_hashes": sh.get("adapter_hashes", {}),
+            }
+        except Exception:  # noqa: BLE001
+            return {}
 
     async def close(self) -> None:
         if self._owns_client:

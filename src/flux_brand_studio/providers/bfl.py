@@ -1,4 +1,4 @@
-"""Direct Black Forest Labs (BFL) API provider with safe polling and PNG normalization."""
+"""Direct Black Forest Labs (BFL) API provider with safe polling, strict deadlines, and isolated downloads."""
 
 from __future__ import annotations
 
@@ -18,7 +18,11 @@ from flux_brand_studio.errors import (
     UpstreamProviderError,
     UpstreamTimeoutError,
 )
-from flux_brand_studio.providers.base import normalize_image_to_png, validate_request_for_provider
+from flux_brand_studio.providers.base import (
+    normalize_image_to_png,
+    validate_external_https_url,
+    validate_request_for_provider,
+)
 from flux_brand_studio.schemas import GenerateRequest, GenerateResponse, TelemetryBreakdown
 
 _TERMINAL_ERROR_STATUSES = {"Error", "Request Moderated", "Content Moderated", "Task not found"}
@@ -34,6 +38,7 @@ class BFLProvider:
         settings: Settings,
         *,
         client: httpx.AsyncClient | None = None,
+        download_client: httpx.AsyncClient | None = None,
         pricing: dict[str, Any] | None = None,
     ) -> None:
         self._settings = settings
@@ -41,23 +46,12 @@ class BFLProvider:
         self._pricing = pricing or load_pricing_config()
         self._owns_client = client is None
         self._client = client or httpx.AsyncClient(timeout=30.0)
+        self._owns_dl_client = download_client is None
+        self._download_client = download_client or httpx.AsyncClient(timeout=30.0)
 
     def _check_configured(self) -> None:
         if not self._settings.bfl_api_key:
             raise ProviderNotConfiguredError("BFL_API_KEY is not configured.")
-
-    def _is_allowed_poll_url(self, poll_url: str) -> bool:
-        parsed = urlparse(poll_url)
-        if parsed.scheme not in ("https", "http") or not parsed.hostname:
-            return False
-        host = parsed.hostname.lower()
-        base_host = (urlparse(self._base_url).hostname or "").lower()
-        if host == base_host:
-            return True
-        return any(
-            host == domain or host.endswith(f".{domain}")
-            for domain in self._settings.bfl_allowed_poll_domains
-        )
 
     def _estimate_cost(self, model: str, submit_data: dict[str, Any], poll_data: dict[str, Any]) -> float:
         bfl_cfg = self._pricing.get("bfl", {})
@@ -69,8 +63,25 @@ class BFLProvider:
         models = bfl_cfg.get("models", {})
         return float(models.get(model, 0.04))
 
+    @staticmethod
+    def _build_submit_body(req: GenerateRequest, model: str) -> dict[str, Any]:
+        body: dict[str, Any] = {
+            "prompt": req.prompt,
+            "width": req.width,
+            "height": req.height,
+            "output_format": "png",
+        }
+        if req.seed is not None:
+            body["seed"] = req.seed
+        # Only flux-dev accepts steps/guidance; flux-pro-1.1 and flux-2-pro omit them in BFL schema.
+        if model == "flux-dev":
+            body["steps"] = req.steps
+            body["guidance"] = req.guidance
+        return body
+
     async def _get_with_retry(
         self,
+        client: httpx.AsyncClient,
         url: str,
         *,
         headers: dict[str, str] | None,
@@ -78,62 +89,53 @@ class BFLProvider:
         max_retries: int = 3,
     ) -> httpx.Response:
         delay = 0.5
-        last_exc: Exception | None = None
         for attempt in range(max_retries + 1):
             remaining = deadline - time.monotonic()
             if remaining <= 0:
                 raise UpstreamTimeoutError("BFL operation exceeded overall polling deadline.")
             try:
-                resp = await self._client.get(url, headers=headers, timeout=min(remaining, 20.0))
+                resp = await client.get(url, headers=headers, timeout=min(remaining, 20.0))
             except httpx.TimeoutException as exc:
-                last_exc = exc
                 if attempt == max_retries:
                     raise UpstreamTimeoutError(f"BFL GET timed out: {exc}") from exc
             except httpx.HTTPError as exc:
-                last_exc = exc
                 if attempt == max_retries:
-                    raise UpstreamProviderError(f"BFL GET transport failure: {exc}") from exc
+                    raise UpstreamProviderError("BFL GET transport failure.") from exc
             else:
                 if resp.status_code in (429, 500, 502, 503, 504) and attempt < max_retries:
                     retry_after = resp.headers.get("Retry-After")
                     wait_s = float(retry_after) if retry_after and retry_after.isdigit() else delay
-                    await asyncio.sleep(min(wait_s, max(0.0, deadline - time.monotonic())))
-                    delay *= 2.0
+                    await asyncio.sleep(min(wait_s, 5.0, max(0.0, deadline - time.monotonic())))
+                    delay = min(delay * 2.0, 5.0)
                     continue
                 if resp.status_code >= 400:
-                    raise UpstreamProviderError(
-                        f"BFL GET failed with HTTP {resp.status_code}: {resp.text[:300]}"
-                    )
+                    raise UpstreamProviderError(f"BFL GET failed with HTTP {resp.status_code}.")
                 return resp
 
-            await asyncio.sleep(min(delay, max(0.0, deadline - time.monotonic())))
-            delay *= 2.0
-        raise UpstreamProviderError(f"BFL GET failed after retries: {last_exc}")
+            await asyncio.sleep(min(delay, 5.0, max(0.0, deadline - time.monotonic())))
+            delay = min(delay * 2.0, 5.0)
+        raise UpstreamProviderError("BFL GET failed after retries.")
 
     async def generate(self, req: GenerateRequest) -> tuple[bytes, GenerateResponse]:
         self._check_configured()
         validate_request_for_provider(req)
+        try:
+            async with asyncio.timeout(self._settings.bfl_poll_timeout_s):
+                return await self._generate_inner(req)
+        except TimeoutError as exc:
+            raise UpstreamTimeoutError("BFL operation exceeded overall deadline.") from exc
 
+    async def _generate_inner(self, req: GenerateRequest) -> tuple[bytes, GenerateResponse]:
         model = req.model or "flux-pro-1.1"
         request_id = f"req_{uuid.uuid4().hex[:12]}"
         t_start = time.monotonic()
         deadline = t_start + self._settings.bfl_poll_timeout_s
 
-        body: dict[str, Any] = {
-            "prompt": req.prompt,
-            "width": req.width,
-            "height": req.height,
-            "steps": req.steps,
-            "guidance": req.guidance,
-            "output_format": "png",
-        }
-        if req.seed is not None:
-            body["seed"] = req.seed
-
+        body = self._build_submit_body(req, model)
         auth_headers = {"x-key": self._settings.bfl_api_key}
         submit_url = f"{self._base_url}/v1/{model}"
 
-        # Safe submission policy: never blindly retry ambiguous POST timeouts or 5xx to prevent duplicate billing.
+        # Safe submission policy: never retry ambiguous POST errors or timeouts to avoid duplicate billing.
         t_submit_0 = time.monotonic()
         try:
             submit_resp = await self._client.post(
@@ -144,47 +146,54 @@ class BFLProvider:
             )
         except httpx.TimeoutException as exc:
             raise AmbiguousSubmissionError(
-                f"BFL submission timed out; aborting without retry to prevent duplicate billing: {exc}"
+                "BFL submission timed out; aborting without retry to prevent duplicate billing."
             ) from exc
         except httpx.HTTPError as exc:
             raise UpstreamProviderError(f"BFL submission transport error: {exc}") from exc
 
         submit_ms = (time.monotonic() - t_submit_0) * 1000.0
-        if submit_resp.status_code in (500, 502, 503, 504):
+        if submit_resp.status_code == 429 or 500 <= submit_resp.status_code < 600:
             raise AmbiguousSubmissionError(
-                f"BFL submission returned ambiguous HTTP {submit_resp.status_code}; "
+                f"BFL submission returned HTTP {submit_resp.status_code}; "
                 "aborting without retry to prevent duplicate billing."
             )
         if submit_resp.status_code >= 400:
-            raise UpstreamProviderError(
-                f"BFL submission failed with HTTP {submit_resp.status_code}: {submit_resp.text[:300]}"
-            )
+            raise UpstreamProviderError(f"BFL submission failed with HTTP {submit_resp.status_code}.")
 
-        submit_data = submit_resp.json()
+        try:
+            submit_data = submit_resp.json()
+        except ValueError as exc:
+            raise UpstreamProviderError("BFL submission returned invalid JSON.") from exc
+
         task_id = submit_data.get("id")
         poll_url = submit_data.get("polling_url") or (
             f"{self._base_url}/v1/get_result?id={task_id}" if task_id else ""
         )
-        if not poll_url or not self._is_allowed_poll_url(poll_url):
-            raise UpstreamProviderError(f"BFL returned missing or disallowed polling_url: {poll_url!r}")
+        base_host = urlparse(self._base_url).hostname
+        if not poll_url or not validate_external_https_url(
+            poll_url,
+            allowed_domains=self._settings.bfl_allowed_poll_domains,
+            extra_exact_host=base_host,
+        ):
+            raise UpstreamProviderError("BFL returned missing or disallowed polling_url.")
 
         t_poll_0 = time.monotonic()
         poll_data: dict[str, Any] = {}
         while True:
-            if time.monotonic() >= deadline:
-                raise UpstreamTimeoutError(f"BFL task {task_id} timed out during polling.")
-
             poll_resp = await self._get_with_retry(
-                poll_url, headers=auth_headers, deadline=deadline, max_retries=3
+                self._client, poll_url, headers=auth_headers, deadline=deadline, max_retries=3
             )
-            poll_data = poll_resp.json()
-            status = poll_data.get("status")
+            try:
+                poll_data = poll_resp.json()
+            except ValueError as exc:
+                raise UpstreamProviderError("BFL polling response returned invalid JSON.") from exc
 
+            status = poll_data.get("status")
             if status == "Ready":
                 break
             if status in _TERMINAL_ERROR_STATUSES:
                 raise UpstreamProviderError(
-                    f"BFL task {task_id} failed with terminal status '{status}': {poll_data}"
+                    f"BFL task {task_id} failed with terminal status '{status}'."
                 )
 
             await asyncio.sleep(
@@ -194,12 +203,14 @@ class BFLProvider:
         poll_ms = (time.monotonic() - t_poll_0) * 1000.0
 
         sample_url = (poll_data.get("result") or {}).get("sample")
-        if not sample_url:
-            raise UpstreamProviderError(f"BFL Ready response missing result.sample: {poll_data}")
+        if not sample_url or not validate_external_https_url(sample_url):
+            raise UpstreamProviderError("BFL Ready response missing or unsafe result.sample URL.")
 
-        # Never forward API credentials to signed delivery URLs.
+        # Isolated unauthenticated client ensures x-key is never sent to signed delivery URLs.
         t_dl_0 = time.monotonic()
-        dl_resp = await self._get_with_retry(sample_url, headers=None, deadline=deadline, max_retries=2)
+        dl_resp = await self._get_with_retry(
+            self._download_client, sample_url, headers=None, deadline=deadline, max_retries=2
+        )
         png_bytes = normalize_image_to_png(
             dl_resp.content, expected_width=req.width, expected_height=req.height
         )
@@ -244,3 +255,5 @@ class BFLProvider:
     async def close(self) -> None:
         if self._owns_client:
             await self._client.aclose()
+        if self._owns_dl_client:
+            await self._download_client.aclose()

@@ -44,6 +44,17 @@ def serve(
 ) -> None:
     """Run the unified FastAPI image generation gateway."""
     import os
+    from urllib.parse import urlparse
+
+    settings = Settings()
+    if provider_mode.lower() == "remote":
+        parsed = urlparse(settings.self_hosted_url)
+        target_port = parsed.port or (443 if parsed.scheme == "https" else 80)
+        if parsed.hostname in {"127.0.0.1", "localhost", host} and target_port == port:
+            raise typer.BadParameter(
+                f"SELF_HOSTED_URL ({settings.self_hosted_url}) points to this listening server {host}:{port}; "
+                "refusing recursive proxy configuration."
+            )
 
     os.environ["SELF_HOSTED_MODE"] = provider_mode
     uvicorn.run("flux_brand_studio.service.app:create_app", factory=True, host=host, port=port)
@@ -199,11 +210,16 @@ def run_eval(
     settings = Settings()
 
     async def _run() -> None:
-        prov_map = {"self_hosted": RemoteSelfHostedProvider(settings)}
+        sh_prov = RemoteSelfHostedProvider(settings)
+        prov_map = {"self_hosted": sh_prov}
         if hosted_provider == "azure_bfl":
             prov_map["azure_bfl"] = AzureBFLProvider(settings)
         else:
             prov_map["bfl"] = BFLProvider(settings)
+
+        meta = await sh_prov.get_server_metadata()
+        adapter_hash = str(meta.get("adapter_hashes", {}).get(lora_id, "none"))
+        sh_model = str(meta.get("model_id") or settings.flux_model_id)
 
         judge = BedrockVLMJudge(settings)
         scorer = None
@@ -215,8 +231,12 @@ def run_eval(
         candidates = default_candidates(
             hosted_provider=hosted_provider,
             hosted_model=hosted_model,
-            self_hosted_model=settings.flux_model_id,
+            self_hosted_model=sh_model,
             lora_id=lora_id,
+            adapter_hash=adapter_hash,
+        )
+        use_seed = not (
+            hosted_provider == "azure_bfl" and settings.azure_bfl_route_mode == "openai_images"
         )
         try:
             res = await run_evaluation(
@@ -228,6 +248,7 @@ def run_eval(
                 candidates=candidates,
                 vision_scorer=scorer,
                 max_prompts=max_prompts,
+                use_seed=use_seed,
             )
             console.print_json(json.dumps(res["summary"]))
         finally:
@@ -259,6 +280,7 @@ def bench(
         if include_azure and settings.azure_bfl_endpoint and settings.azure_bfl_api_key:
             prov_map["azure_bfl"] = AzureBFLProvider(settings)
 
+        azure_use_seed = settings.azure_bfl_route_mode != "openai_images"
         try:
             res = await run_latency_benchmark(
                 providers=prov_map,
@@ -267,6 +289,7 @@ def bench(
                 requests_per_concurrency=requests_per_concurrency,
                 lora_id=lora_id,
                 instance_type=settings.gpu_instance_type,
+                azure_use_seed=azure_use_seed,
             )
             console.print(f"[green]Benchmark report written to[/green] {out_dir / 'bench_report.md'}")
             console.print_json(json.dumps(res["stats"]))

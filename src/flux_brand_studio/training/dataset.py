@@ -15,6 +15,8 @@ from PIL import Image, ImageDraw
 from flux_brand_studio.config import load_brand_config, load_dataset_sources, load_eval_prompts
 from flux_brand_studio.errors import DatasetValidationError
 
+_ALLOWED_SPLITS = {"train", "reference"}
+
 
 def _sha256_bytes(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
@@ -106,6 +108,8 @@ def prepare_cc0_dataset(
             artic_id = int(entry["artic_id"])
             image_id = str(entry["image_id"])
             split = str(entry["split"])
+            if split not in _ALLOWED_SPLITS:
+                raise DatasetValidationError(f"Invalid split '{split}' for {item_id}")
             caption = str(entry["training_caption"])
 
             meta_resp = http.get(f"{api_base}/{artic_id}?fields=id,title,is_public_domain,image_id")
@@ -114,6 +118,11 @@ def prepare_cc0_dataset(
             if not meta.get("is_public_domain"):
                 raise DatasetValidationError(
                     f"Art Institute artwork {artic_id} ({item_id}) is not marked public domain."
+                )
+            if meta.get("image_id") != image_id:
+                raise DatasetValidationError(
+                    f"Art Institute artwork {artic_id} ({item_id}) image_id mismatch: "
+                    f"expected {image_id}, got {meta.get('image_id')}"
                 )
 
             img_url = f"{iiif_base}/{image_id}/full/{image_size},/0/default.jpg"
@@ -281,8 +290,16 @@ def generate_test_fixture_dataset(
         img = Image.new("RGB", (image_size, image_size), (245, 239, 224))
         draw = ImageDraw.Draw(img)
         draw.rectangle([40, 40, image_size - 40, image_size - 40], outline=(30, 28, 26), width=6)
-        draw.ellipse([90 + idx * 12, 90, 270 + idx * 12, 270], fill=(230, 62, 38), outline=(30, 28, 26), width=4)
-        draw.polygon([(80, image_size - 80), (image_size // 2, 160), (image_size - 80, image_size - 80)], fill=(27, 59, 139))
+        draw.ellipse(
+            [90 + idx * 12, 90, 270 + idx * 12, 270],
+            fill=(230, 62, 38),
+            outline=(30, 28, 26),
+            width=4,
+        )
+        draw.polygon(
+            [(80, image_size - 80), (image_size // 2, 160), (image_size - 80, image_size - 80)],
+            fill=(27, 59, 139),
+        )
 
         buf = io.BytesIO()
         img.save(buf, format="PNG")
@@ -312,8 +329,8 @@ def generate_test_fixture_dataset(
     return output_dir
 
 
-def _normalize_words(text: str) -> set[str]:
-    return {w for w in re.findall(r"[a-z]+", text.lower()) if len(w) >= 4}
+def _normalize_phrase(text: str) -> str:
+    return " ".join(re.findall(r"[a-z0-9]+", text.lower()))
 
 
 def validate_dataset(
@@ -324,7 +341,7 @@ def validate_dataset(
     min_resolution: int = 512,
     min_references: int = 3,
 ) -> dict[str, Any]:
-    """Validate provenance manifest, SHA-256 integrity, trigger captions, resolution, and eval split disjointness."""
+    """Validate provenance manifest, mandatory SHA-256 checksums, splits, and eval disjointness."""
     manifest_path = dataset_dir / "manifest.json"
     if not manifest_path.is_file():
         raise DatasetValidationError(f"Missing manifest.json in {dataset_dir}")
@@ -339,21 +356,36 @@ def validate_dataset(
 
     train_items: list[dict[str, Any]] = []
     ref_items: list[dict[str, Any]] = []
+    train_captions: list[str] = []
+    seen_hashes: dict[str, str] = {}
 
     for item in items:
+        split = item.get("split")
+        if split not in _ALLOWED_SPLITS:
+            raise DatasetValidationError(f"Invalid or missing split {split!r} for item {item.get('id')}")
+
         img_path = dataset_dir / item["image_relpath"]
         txt_path = dataset_dir / item["caption_relpath"]
         if not img_path.is_file() or not txt_path.is_file():
             raise DatasetValidationError(f"Missing paired file for item {item.get('id')}")
         if not item.get("license"):
             raise DatasetValidationError(f"Missing license provenance for item {item.get('id')}")
+        expected_sha = item.get("sha256")
+        if not expected_sha:
+            raise DatasetValidationError(f"Missing mandatory sha256 digest for item {item.get('id')}")
 
         raw_bytes = img_path.read_bytes()
         digest = _sha256_bytes(raw_bytes)
-        if item.get("sha256") and digest != item["sha256"]:
+        if digest != expected_sha:
             raise DatasetValidationError(
-                f"SHA-256 mismatch for {item['image_relpath']}: expected {item['sha256']}, got {digest}"
+                f"SHA-256 mismatch for {item['image_relpath']}: expected {expected_sha}, got {digest}"
             )
+        prev_split = seen_hashes.get(digest)
+        if prev_split is not None and prev_split != split:
+            raise DatasetValidationError(
+                f"Duplicate image hash {digest[:12]} appears in both '{prev_split}' and '{split}' splits."
+            )
+        seen_hashes[digest] = split
 
         with Image.open(io.BytesIO(raw_bytes)) as im:
             w, h = im.size
@@ -368,10 +400,11 @@ def validate_dataset(
                 f"Caption {item['caption_relpath']} must contain trigger phrase '{trigger_phrase}'"
             )
 
-        if item.get("split") == "reference":
+        if split == "reference":
             ref_items.append(item)
         else:
             train_items.append(item)
+            train_captions.append(caption)
 
     if len(ref_items) < min_references:
         raise DatasetValidationError(
@@ -380,14 +413,16 @@ def validate_dataset(
     if not train_items:
         raise DatasetValidationError("Dataset must contain at least 1 training item.")
 
-    if eval_prompts_path is not None and eval_prompts_path.is_file():
+    if eval_prompts_path is not None:
+        if not eval_prompts_path.is_file():
+            raise DatasetValidationError(f"eval_prompts_path does not exist: {eval_prompts_path}")
         eval_cfg = load_eval_prompts(eval_prompts_path)
-        eval_subjects = [p["subject_prompt"].lower() for p in eval_cfg.get("prompts", [])]
-        train_subjects = [str(i.get("subject", "")).lower() for i in train_items]
-        for ts in train_subjects:
-            for es in eval_subjects:
-                if ts and ts == es:
-                    raise DatasetValidationError(f"Training subject duplicates eval prompt: '{ts}'")
+        eval_subjects = {_normalize_phrase(p["subject_prompt"]) for p in eval_cfg.get("prompts", [])}
+        for item, cap in zip(train_items, train_captions, strict=True):
+            norm_subj = _normalize_phrase(str(item.get("subject", "")))
+            norm_cap = _normalize_phrase(cap.lower().replace(trigger_phrase, "", 1))
+            if norm_subj in eval_subjects or norm_cap in eval_subjects:
+                raise DatasetValidationError(f"Training subject/caption overlaps eval prompt: '{cap}'")
 
     return {
         "valid": True,

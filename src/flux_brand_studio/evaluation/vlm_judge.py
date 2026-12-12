@@ -14,6 +14,7 @@ from PIL import Image
 from pydantic import BaseModel, Field, ValidationError
 
 from flux_brand_studio.config import Settings, load_pricing_config
+from flux_brand_studio.errors import VLMJudgeError
 from flux_brand_studio.schemas import PairwiseChoice, PairwiseEvalResult, SingleEvalScore
 
 _FENCE_RE = re.compile(r"^```(?:json)?\s*|\s*```$", re.IGNORECASE)
@@ -144,6 +145,20 @@ class BedrockVLMJudge:
         in_rate = float(bedrock_cfg.get("input_per_1k_tokens_usd", 0.003))
         out_rate = float(bedrock_cfg.get("output_per_1k_tokens_usd", 0.015))
         return round((input_tokens / 1000.0) * in_rate + (output_tokens / 1000.0) * out_rate, 6)
+
+    def preflight(self) -> dict[str, Any]:
+        """Verify Bedrock judge model availability before running billable image generation."""
+        try:
+            resp = self._client.converse(
+                modelId=self._model_id,
+                messages=[{"role": "user", "content": [{"text": "Reply OK."}]}],
+                inferenceConfig={"temperature": 0.0, "maxTokens": 8},
+            )
+            return {"ok": True, "model_id": self._model_id, "stop_reason": resp.get("stopReason")}
+        except Exception as exc:  # noqa: BLE001
+            raise VLMJudgeError(
+                f"Bedrock VLM judge preflight failed for model '{self._model_id}': {exc}"
+            ) from exc
 
     def _invoke_converse(
         self,

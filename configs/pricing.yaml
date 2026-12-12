@@ -42,6 +42,6 @@ aws_ec2:
       spot_pricing_note: "Illustrative spot rate as of 2026-12-12; verify current EC2 Spot history before launch."
 
 bedrock:
-  default_model_id: "us.anthropic.claude-sonnet-4-20250514-v1:0"
+  default_model_id: "us.anthropic.claude-sonnet-4-6"
   input_per_1k_tokens_usd: 0.003
   output_per_1k_tokens_usd: 0.015

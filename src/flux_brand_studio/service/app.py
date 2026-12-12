@@ -11,6 +11,8 @@ from contextlib import asynccontextmanager
 from typing import Any
 
 from fastapi import FastAPI, Request
+from fastapi.encoders import jsonable_encoder
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
 from flux_brand_studio.config import Settings
@@ -49,7 +51,7 @@ def _build_default_providers(settings: Settings) -> dict[str, ImageProvider]:
     elif mode == "remote":
         providers["self_hosted"] = RemoteSelfHostedProvider(settings)
     elif mode == "auto":
-        # Prefer local diffusers worker only when explicitly targeting local GPU or torch is available.
+        # Never proxy to RemoteSelfHostedProvider in auto mode to avoid 127.0.0.1:8000 self-loops on CPU.
         try:
             import torch
 
@@ -60,10 +62,8 @@ def _build_default_providers(settings: Settings) -> dict[str, ImageProvider]:
                     hf_token=settings.hf_token,
                 )
                 providers["self_hosted"] = LocalSelfHostedProvider(FluxGPUWorker(backend, settings))
-            else:
-                providers["self_hosted"] = RemoteSelfHostedProvider(settings)
         except ImportError:
-            providers["self_hosted"] = RemoteSelfHostedProvider(settings)
+            pass
     return providers
 
 
@@ -103,15 +103,26 @@ def create_app(
             content={"detail": str(exc), "error_code": exc.error_code},
         )
 
+    @app.exception_handler(RequestValidationError)
+    async def _handle_validation_error(_request: Request, exc: RequestValidationError) -> JSONResponse:
+        return JSONResponse(
+            status_code=422,
+            content={"detail": jsonable_encoder(exc.errors()), "error_code": "validation_error"},
+        )
+
     @app.middleware("http")
     async def _structured_logging_middleware(request: Request, call_next: Any) -> Any:
         t0 = time.monotonic()
         trace_id = uuid.uuid4().hex[:10]
         response = await call_next(request)
         elapsed_ms = round((time.monotonic() - t0) * 1000.0, 2)
+        ctx = getattr(request.state, "log_ctx", {})
         log_record = {
             "event": "http_request",
             "trace_id": trace_id,
+            "request_id": ctx.get("request_id"),
+            "provider": ctx.get("provider"),
+            "lora_id": ctx.get("lora_id"),
             "method": request.method,
             "path": request.url.path,
             "status_code": response.status_code,
@@ -138,11 +149,17 @@ def create_app(
         return {"providers": info}
 
     @app.post("/v1/generate", response_model=GenerateResponse)
-    async def generate(req: GenerateRequest) -> GenerateResponse:
+    async def generate(req: GenerateRequest, request: Request) -> GenerateResponse:
+        request.state.log_ctx = {"provider": req.provider, "lora_id": req.lora_id}
         provider = provider_map.get(req.provider)
         if provider is None:
             raise ProviderNotConfiguredError(f"Provider '{req.provider}' is not enabled on this server.")
         _png_bytes, response = await provider.generate(req)
+        request.state.log_ctx = {
+            "request_id": response.request_id,
+            "provider": response.provider,
+            "lora_id": response.lora_id,
+        }
         return response
 
     @app.post("/v1/adapters/load", response_model=AdapterLoadResponse)

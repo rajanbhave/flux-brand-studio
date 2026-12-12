@@ -35,13 +35,13 @@ class Settings(BaseSettings):
     azure_bfl_route_mode: str = "bfl_provider"
     azure_bfl_auth_mode: str = "bearer"
     azure_bfl_api_version: str = "preview"
-    azure_bfl_model_path: str = "flux-pro-1.1"
+    azure_bfl_model_path: str = "flux-2-pro"
     azure_bfl_timeout_s: float = 120.0
 
     hf_token: str = ""
     aws_profile: str = ""
     aws_region: str = "us-east-1"
-    bedrock_model_id: str = "us.anthropic.claude-sonnet-4-20250514-v1:0"
+    bedrock_model_id: str = "us.anthropic.claude-sonnet-4-6"
 
     self_hosted_url: str = "http://127.0.0.1:8000"
     self_hosted_mode: str = "auto"  # auto | local | remote | disabled

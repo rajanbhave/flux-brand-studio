@@ -16,7 +16,12 @@ from flux_brand_studio.training.dataset import (
     import_local_dataset,
     validate_dataset,
 )
-from flux_brand_studio.training.train_lora import LoraTrainingConfig, train_flux_lora
+from flux_brand_studio.training.train_lora import (
+    LoraTrainingConfig,
+    compute_shifted_sigmas,
+    pack_latents_2x2,
+    train_flux_lora,
+)
 
 
 def test_cc0_sources_and_eval_prompts_are_disjoint() -> None:
@@ -103,3 +108,90 @@ def test_aws_shell_scripts_syntax_and_profile_guard() -> None:
     )
     assert launch.returncode != 0
     assert "AWS_PROFILE is empty" in launch.stderr
+
+
+def test_flux_shifted_sigmas_and_packing_shapes() -> None:
+    import numpy as np
+
+    latents = np.zeros((1, 16, 128, 128), dtype=np.float32)
+    packed = pack_latents_2x2(latents)
+    assert packed.shape == (1, 4096, 64)
+
+    sigmas = compute_shifted_sigmas(np.array([500]), num_train_timesteps=1000, image_seq_len=4096)
+    assert sigmas.shape == (1,)
+    # At 1024x1024 (seq=4096, mu=1.15), shifted midpoint 0.5 becomes ~0.759.
+    assert 0.70 < float(sigmas[0]) < 0.80
+
+
+def test_mocked_aws_launch_and_teardown_cli(tmp_path: Path) -> None:
+    repo = find_repo_root()
+    bin_dir = tmp_path / "bin"
+    bin_dir.mkdir()
+    aws_mock = bin_dir / "aws"
+    aws_mock.write_text(
+        """#!/usr/bin/env bash
+set -euo pipefail
+args="$*"
+if [[ "$args" == *"get-service-quota"* ]]; then
+  echo "${MOCK_QUOTA:-8}"
+elif [[ "$args" == *"ssm get-parameter"* ]]; then
+  echo "ami-0123456789abcdef0"
+elif [[ "$args" == *"ec2 run-instances"* ]]; then
+  echo "i-0mock12345"
+elif [[ "$args" == *"ec2 describe-instances"* ]]; then
+  echo "i-0mock12345"
+elif [[ "$args" == *"ec2 describe-volumes"* ]]; then
+  echo ""
+fi
+""",
+        encoding="utf-8",
+    )
+    aws_mock.chmod(0o755)
+    env = {"PATH": f"{bin_dir}:/usr/bin:/bin", "AWS_PROFILE": "mock-profile"}
+
+    # Zero quota must abort before run-instances.
+    zero_res = subprocess.run(
+        ["bash", str(repo / "infra" / "aws" / "launch_g6e.sh")],
+        cwd=tmp_path,
+        env={**env, "MOCK_QUOTA": "0"},
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert zero_res.returncode != 0
+    assert "insufficient" in zero_res.stderr
+
+    # Default On-Demand launch works cleanly under macOS Bash 3.2 (no MARKET_ARGS unbound error).
+    ok_res = subprocess.run(
+        ["bash", str(repo / "infra" / "aws" / "launch_g6e.sh")],
+        cwd=tmp_path,
+        env={**env, "MOCK_QUOTA": "8"},
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert ok_res.returncode == 0, ok_res.stderr
+    assert len(list(tmp_path.glob(".aws-run-*.json"))) == 1
+
+    # Teardown without --run-id or --all-project-runs must refuse.
+    td_refuse = subprocess.run(
+        ["bash", str(repo / "infra" / "aws" / "teardown_g6e.sh"), "--yes"],
+        cwd=tmp_path,
+        env=env,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert td_refuse.returncode != 0
+    assert "--run-id" in td_refuse.stderr
+
+    # Teardown with --run-id succeeds.
+    td_ok = subprocess.run(
+        ["bash", str(repo / "infra" / "aws" / "teardown_g6e.sh"), "--run-id", "run-123", "--yes"],
+        cwd=tmp_path,
+        env=env,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert td_ok.returncode == 0, td_ok.stderr

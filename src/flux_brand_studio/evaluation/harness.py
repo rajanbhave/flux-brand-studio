@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import io
 import json
+import os
 import uuid
 from dataclasses import dataclass
 from pathlib import Path
@@ -14,6 +15,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 from flux_brand_studio.config import load_brand_config, load_eval_prompts
+from flux_brand_studio.errors import VLMJudgeError
 from flux_brand_studio.evaluation.embeddings import VisionMetricsScorer
 from flux_brand_studio.evaluation.vlm_judge import BedrockVLMJudge, build_balanced_pairwise_schedule
 from flux_brand_studio.providers.base import ImageProvider
@@ -41,15 +43,19 @@ class EvalCandidateSpec:
 
 
 def compute_pearson(xs: list[float], ys: list[float]) -> float | None:
-    """Compute Pearson correlation, returning None when sample size < 3 or variance is zero."""
+    """Compute Pearson correlation, returning None when sample size < 3, non-finite, or constant."""
     if len(xs) != len(ys) or len(xs) < 3:
         return None
     x_arr = np.asarray(xs, dtype=np.float64)
     y_arr = np.asarray(ys, dtype=np.float64)
+    if not (np.all(np.isfinite(x_arr)) and np.all(np.isfinite(y_arr))):
+        return None
+    if np.all(x_arr == x_arr[0]) or np.all(y_arr == y_arr[0]):
+        return None
     if np.std(x_arr) == 0.0 or np.std(y_arr) == 0.0:
         return None
     val = float(np.corrcoef(x_arr, y_arr)[0, 1])
-    if np.isnan(val):
+    if not np.isfinite(val):
         return None
     return round(val, 4)
 
@@ -231,6 +237,8 @@ async def run_evaluation(
     height: int = 1024,
     steps: int = 28,
     guidance: float = 3.5,
+    run_preflight: bool = True,
+    use_seed: bool = True,
 ) -> dict[str, Any]:
     """Run full dual-signal evaluation harness across candidates and write report artifacts."""
     brand_cfg = load_brand_config(brand_config_path)
@@ -239,10 +247,17 @@ async def run_evaluation(
     if max_prompts is not None:
         prompts = prompts[:max_prompts]
 
-    ref_files = sorted(p for p in refs_dir.iterdir() if p.is_file() and p.suffix.lower() in {".png", ".jpg", ".jpeg"})
-    if not ref_files:
-        raise FileNotFoundError(f"No reference images found in {refs_dir}")
+    ref_files = sorted(
+        p for p in refs_dir.iterdir() if p.is_file() and p.suffix.lower() in {".png", ".jpg", ".jpeg"}
+    )
+    if len(ref_files) < 3:
+        raise FileNotFoundError(
+            f"Evaluation requires at least 3 brand reference images in {refs_dir}; found {len(ref_files)}."
+        )
     reference_images = [p.read_bytes() for p in ref_files[:3]]
+
+    if run_preflight:
+        judge.preflight()
 
     cand_list = candidates or default_candidates()
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -252,6 +267,11 @@ async def run_evaluation(
     cache_index: dict[str, str] = (
         json.loads(meta_file.read_text(encoding="utf-8")) if meta_file.is_file() else {}
     )
+
+    def _save_cache_index_atomic() -> None:
+        tmp_meta = cache_dir / f"index.{uuid.uuid4().hex[:6]}.tmp"
+        tmp_meta.write_text(json.dumps(cache_index, indent=2), encoding="utf-8")
+        os.replace(tmp_meta, meta_file)
 
     trigger_phrase = str(brand_cfg.get("trigger_phrase", "kovapress style"))
     brand_suffix = str(brand_cfg.get("full_brand_prompt_suffix", "")).strip()
@@ -272,11 +292,12 @@ async def run_evaluation(
                 if cand.prompt_mode == "trigger"
                 else f"{subject_prompt}, {brand_suffix}"
             )
+            eff_seed = seed if (use_seed or cand.provider == "self_hosted") else None
             c_key = _cache_key(
                 cand=cand,
                 prompt_id=pid,
                 prompt_text=full_prompt,
-                seed=seed,
+                seed=eff_seed if eff_seed is not None else -1,
                 width=width,
                 height=height,
                 steps=steps,
@@ -296,7 +317,7 @@ async def run_evaluation(
                     height=height,
                     steps=steps,
                     guidance=guidance,
-                    seed=seed,
+                    seed=eff_seed,
                     lora_id=cand.lora_id,
                     lora_scale=cand.lora_scale if cand.lora_id else 0.9,
                     return_base64=False,
@@ -304,6 +325,7 @@ async def run_evaluation(
                 img_bytes, _resp = await prov.generate(req)
                 img_file.write_bytes(img_bytes)
                 cache_index[slot_key] = c_key
+                _save_cache_index_atomic()
 
             image_map[(pid, cand.name)] = img_bytes
             s_score = judge.score_single(
@@ -329,7 +351,11 @@ async def run_evaluation(
                     )
                 )
 
-    meta_file.write_text(json.dumps(cache_index, indent=2), encoding="utf-8")
+    if single_scores and all(s.judge_error for s in single_scores):
+        first_err = next(s.judge_error for s in single_scores if s.judge_error)
+        raise VLMJudgeError(
+            f"All {len(single_scores)} VLM single-image judgments failed; aborting eval. First error: {first_err}"
+        )
 
     # Balanced pairwise A/B comparing self_hosted_base_prompted vs self_hosted_lora (when both exist).
     pairwise_results: list[PairwiseEvalResult] = []
@@ -399,16 +425,15 @@ async def run_evaluation(
                 ),
             }
 
-    # Summarize primary pairwise pass & repeat consistency.
+    # Summarize primary pairwise pass & repeat consistency strictly over matched valid pairs.
     primary_pw = [p for p in pairwise_results if not p.is_repeat_reversed and not p.judge_error]
     repeat_pw = [p for p in pairwise_results if p.is_repeat_reversed and not p.judge_error]
     primary_by_pid = {p.prompt_id: p for p in primary_pw}
+    matched_repeats = [r for r in repeat_pw if r.prompt_id in primary_by_pid]
     consistent_repeats = sum(
-        1
-        for r in repeat_pw
-        if r.prompt_id in primary_by_pid and r.overall_winner == primary_by_pid[r.prompt_id].overall_winner
+        1 for r in matched_repeats if r.overall_winner == primary_by_pid[r.prompt_id].overall_winner
     )
-    pairwise_summary: dict[str, dict[str, float | int]] = {}
+    pairwise_summary: dict[str, dict[str, float | int | None]] = {}
     if primary_pw:
         lora_wins = sum(1 for p in primary_pw if p.overall_winner == "self_hosted_lora")
         base_wins = sum(1 for p in primary_pw if p.overall_winner == "self_hosted_base_prompted")
@@ -419,9 +444,11 @@ async def run_evaluation(
             "base_wins": base_wins,
             "ties": ties,
             "lora_win_rate_pct": round((lora_wins / len(primary_pw)) * 100.0, 1),
-            "repeat_total": len(repeat_pw),
+            "repeat_total": len(matched_repeats),
             "repeat_consistency_pct": (
-                round((consistent_repeats / len(repeat_pw)) * 100.0, 1) if repeat_pw else 0.0
+                round((consistent_repeats / len(matched_repeats)) * 100.0, 1)
+                if matched_repeats
+                else None
             ),
         }
 

@@ -43,3 +43,9 @@ def test_capacity_aware_cost_model_math_and_infeasibility(tmp_path: Path) -> Non
     assert files["markdown"].is_file()
     assert files["chart"].is_file()
     assert files["chart"].stat().st_size > 1000
+
+    # Decimal exact boundary: g6e.2xlarge Spot ($0.78 * 730 + $12.00 = $581.40) / $0.025 = 23,256 -> strictly cheaper at 23,257
+    report_2xl = compute_cost_comparison(sec_per_image=8.4, instance_type="g6e.2xlarge")
+    spot_2xl = next(s for s in report_2xl.scenarios if s.billing_mode == "spot")
+    assert spot_2xl.monthly_fixed_usd == 581.40
+    assert spot_2xl.tiers[0].vs_bfl_dev_break_even_volume == 23257

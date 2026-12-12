@@ -47,10 +47,12 @@ def aggregate_latency_stats(
         )
 
     totals = np.asarray([s.total_ms for s in ok], dtype=np.float64)
+    walls = np.asarray([s.client_wall_ms or s.total_ms for s in ok], dtype=np.float64)
     p50 = round(float(np.percentile(totals, 50)), 2)
     p95 = round(float(np.percentile(totals, 95)), 2)
     p99 = round(float(np.percentile(totals, 99)), 2) if n_ok >= 20 else None
     mean_ms = round(float(np.mean(totals)), 2)
+    mean_wall = round(float(np.mean(walls)), 2)
     mean_queue = round(float(np.mean([s.queue_ms for s in ok])), 2)
     mean_inf = round(float(np.mean([s.inference_ms for s in ok])), 2)
     mean_poll = round(float(np.mean([s.poll_ms for s in ok])), 2)
@@ -58,7 +60,7 @@ def aggregate_latency_stats(
     if wall_duration_s and wall_duration_s > 0:
         throughput = round((n_ok / wall_duration_s) * 60.0, 2)
     else:
-        sum_s = float(np.sum(totals)) / 1000.0
+        sum_s = float(np.sum(walls)) / 1000.0
         throughput = round((n_ok / sum_s) * 60.0, 2) if sum_s > 0 else None
 
     return LatencyStats(
@@ -72,6 +74,7 @@ def aggregate_latency_stats(
         p95_ms=p95,
         p99_ms=p99,
         mean_ms=mean_ms,
+        mean_client_wall_ms=mean_wall,
         mean_queue_ms=mean_queue,
         mean_inference_ms=mean_inf,
         mean_poll_ms=mean_poll,
@@ -92,6 +95,7 @@ async def _run_burst(
     width: int,
     height: int,
     steps: int,
+    use_seed: bool = True,
 ) -> tuple[list[BenchmarkSample], float]:
     sem = asyncio.Semaphore(concurrency)
     t_wall_0 = time.monotonic()
@@ -105,18 +109,21 @@ async def _run_burst(
                 width=width,
                 height=height,
                 steps=steps,
-                seed=5000 + idx,
+                seed=(5000 + idx) if use_seed else None,
                 lora_id=lora_id,
                 return_base64=False,
             )
+            t_req_0 = time.monotonic()
             try:
                 _bytes, resp = await provider.generate(req)
+                wall_ms = (time.monotonic() - t_req_0) * 1000.0
                 return BenchmarkSample(
                     provider=provider_name,
                     scenario=scenario,
                     concurrency=concurrency,
                     request_index=idx,
                     success=True,
+                    client_wall_ms=round(wall_ms, 2),
                     total_ms=resp.telemetry.total_ms,
                     queue_ms=resp.telemetry.queue_ms,
                     inference_ms=resp.telemetry.inference_ms,
@@ -125,12 +132,14 @@ async def _run_burst(
                     estimated_cost_usd=resp.estimated_cost_usd,
                 )
             except Exception as exc:  # noqa: BLE001
+                wall_ms = (time.monotonic() - t_req_0) * 1000.0
                 return BenchmarkSample(
                     provider=provider_name,
                     scenario=scenario,
                     concurrency=concurrency,
                     request_index=idx,
                     success=False,
+                    client_wall_ms=round(wall_ms, 2),
                     error=str(exc),
                 )
 
@@ -178,6 +187,7 @@ async def run_latency_benchmark(
     steps: int = 28,
     lora_id: str | None = None,
     instance_type: str = "g6e.xlarge",
+    azure_use_seed: bool = True,
 ) -> dict[str, Any]:
     """Run cold, warm sequential, and concurrent benchmarks and feed measured speed into cost model."""
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -186,6 +196,7 @@ async def run_latency_benchmark(
 
     for pname, prov in providers.items():
         use_lora = lora_id if pname == "self_hosted" else None
+        use_seed = not (pname == "azure_bfl" and not azure_use_seed)
 
         cold_samples, cold_wall = await _run_burst(
             prov,
@@ -199,6 +210,7 @@ async def run_latency_benchmark(
             width=width,
             height=height,
             steps=steps,
+            use_seed=use_seed,
         )
         all_samples.extend(cold_samples)
         all_stats.append(
@@ -219,6 +231,7 @@ async def run_latency_benchmark(
             width=width,
             height=height,
             steps=steps,
+            use_seed=use_seed,
         )
         all_samples.extend(warm_samples)
         all_stats.append(
@@ -240,6 +253,7 @@ async def run_latency_benchmark(
                 width=width,
                 height=height,
                 steps=steps,
+                use_seed=use_seed,
             )
             all_samples.extend(burst_samples)
             all_stats.append(
@@ -252,38 +266,54 @@ async def run_latency_benchmark(
                 )
             )
 
-    # Derive self-hosted measured throughput if present; fall back to 8.4s/img otherwise.
-    sh_warm = next(
-        (s for s in all_stats if s.provider == "self_hosted" and s.scenario == "warm_seq" and s.mean_ms),
-        None,
-    )
-    sec_per_img = (sh_warm.mean_ms / 1000.0) if sh_warm and sh_warm.mean_ms else 8.4
-    cost_report = compute_cost_comparison(sec_per_image=sec_per_img, instance_type=instance_type)
-    cost_files = write_cost_model_artifacts(cost_report, out_dir / "cost_model")
+    # Derive measured economics ONLY from actual successful self_hosted throughput (never fabricate fallback).
+    sh_candidates = [
+        s
+        for s in all_stats
+        if s.provider == "self_hosted"
+        and s.scenario in ("warm_seq", "concurrent")
+        and s.success_count > 0
+        and s.throughput_img_per_min
+    ]
+    cost_report = None
+    cost_chart_path: str | None = None
+    if sh_candidates:
+        best_sh = max(sh_candidates, key=lambda s: float(s.throughput_img_per_min or 0.0))
+        sec_per_img = 60.0 / float(best_sh.throughput_img_per_min)
+        cost_report = compute_cost_comparison(sec_per_image=sec_per_img, instance_type=instance_type)
+        cost_files = write_cost_model_artifacts(cost_report, out_dir / "cost_model")
+        cost_chart_path = str(cost_files["chart"])
 
     latency_chart = _plot_latency_chart(all_stats, out_dir / "latency_comparison.png")
 
     md_lines = [
         "# Latency & Concurrency Benchmark Report",
         "",
-        "| Provider | Scenario | Concurrency | Samples (OK/Total) | Error Rate | p50 (ms) | p95 (ms) | p99 (ms) | Queue (ms) | Inference (ms) | Poll (ms) | Throughput (img/min) |",
-        "|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
+        "| Provider | Scenario | Concurrency | Samples (OK/Total) | Error Rate | p50 (ms) | p95 (ms) | p99 (ms) | Client Wall (ms) | Queue (ms) | Inference (ms) | Poll (ms) | Throughput (img/min) |",
+        "|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
     ]
     for st in all_stats:
         p99_str = f"{st.p99_ms}" if st.p99_ms is not None else "N/A (n<20)"
         md_lines.append(
             f"| `{st.provider}` | {st.scenario} | {st.concurrency} | {st.success_count}/{st.sample_count} | "
-            f"{st.error_rate:.2%} | {st.p50_ms} | {st.p95_ms} | {p99_str} | "
+            f"{st.error_rate:.2%} | {st.p50_ms} | {st.p95_ms} | {p99_str} | {st.mean_client_wall_ms} | "
             f"{st.mean_queue_ms} | {st.mean_inference_ms} | {st.mean_poll_ms} | {st.throughput_img_per_min} |"
+        )
+    if cost_report is None:
+        md_lines.extend(
+            [
+                "",
+                "> **Cost Model Note:** No successful self-hosted requests completed; measured GPU unit economics omitted.",
+            ]
         )
     (out_dir / "bench_report.md").write_text("\n".join(md_lines) + "\n", encoding="utf-8")
 
     payload = {
         "stats": [s.model_dump() for s in all_stats],
         "samples": [s.model_dump() for s in all_samples],
-        "cost_model": cost_report.model_dump(),
+        "cost_model": cost_report.model_dump() if cost_report else None,
         "latency_chart": str(latency_chart),
-        "cost_chart": str(cost_files["chart"]),
+        "cost_chart": cost_chart_path,
     }
     (out_dir / "bench_results.json").write_text(json.dumps(payload, indent=2), encoding="utf-8")
     return payload

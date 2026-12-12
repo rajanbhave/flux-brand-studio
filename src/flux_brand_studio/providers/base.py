@@ -1,14 +1,18 @@
-"""Base provider protocol, capability matrix, and image normalization helpers."""
+"""Base provider protocol, capability matrix, URL validation, and image normalization helpers."""
 
 from __future__ import annotations
 
 import io
+import ipaddress
 from typing import Any, Protocol
+from urllib.parse import urlparse
 
 from PIL import Image
 
 from flux_brand_studio.errors import UnsupportedParameterError, UpstreamProviderError
 from flux_brand_studio.schemas import GenerateRequest, GenerateResponse
+
+BFL_SUPPORTED_MODELS = {"flux-pro-1.1", "flux-2-pro", "flux-pro-1.1-ultra", "flux-dev"}
 
 
 class ImageProvider(Protocol):
@@ -45,20 +49,51 @@ def validate_request_for_provider(
         )
 
     if req.provider == "bfl":
+        model = req.model or "flux-pro-1.1"
+        if model not in BFL_SUPPORTED_MODELS:
+            raise UnsupportedParameterError(
+                f"Unsupported BFL model '{model}'. Allowed: {sorted(BFL_SUPPORTED_MODELS)}."
+            )
         if not (256 <= req.width <= 1440) or not (256 <= req.height <= 1440):
             raise UnsupportedParameterError(
                 "BFL API dimensions 'width' and 'height' must be between 256 and 1440 pixels."
             )
-    elif req.provider == "azure_bfl" and azure_route_mode == "openai_images":
-        if req.seed is not None:
-            raise UnsupportedParameterError(
-                "Parameter 'seed' is not supported on Azure OpenAI-compatible images route; "
-                "use azure_route_mode='bfl_provider' for seed control."
-            )
+    elif req.provider == "azure_bfl":
         if not (256 <= req.width <= 1440) or not (256 <= req.height <= 1440):
             raise UnsupportedParameterError(
                 "Azure BFL dimensions 'width' and 'height' must be between 256 and 1440 pixels."
             )
+        if azure_route_mode == "openai_images" and req.seed is not None:
+            raise UnsupportedParameterError(
+                "Parameter 'seed' is not supported on Azure OpenAI-compatible images route; "
+                "use azure_route_mode='bfl_provider' for seed control."
+            )
+
+
+def validate_external_https_url(
+    url: str,
+    *,
+    allowed_domains: tuple[str, ...] | None = None,
+    extra_exact_host: str | None = None,
+) -> bool:
+    """Require HTTPS and reject private/loopback IP literals; optionally restrict host domains."""
+    parsed = urlparse(url)
+    if parsed.scheme != "https" or not parsed.hostname:
+        return False
+    host = parsed.hostname.lower()
+    if host in {"localhost", "localhost.localdomain"}:
+        return False
+    try:
+        ip = ipaddress.ip_address(host)
+        if ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_reserved:
+            return False
+    except ValueError:
+        pass
+    if allowed_domains is None:
+        return True
+    if extra_exact_host and host == extra_exact_host.lower():
+        return True
+    return any(host == dom or host.endswith(f".{dom}") for dom in allowed_domains)
 
 
 def normalize_image_to_png(

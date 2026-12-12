@@ -28,6 +28,7 @@ async def test_azure_bfl_provider_route_b64_and_429_retry() -> None:
         azure_bfl_endpoint="https://example-foundry.api.cognitive.microsoft.com",
         azure_bfl_api_key="az-secret",
         azure_bfl_deployment="FLUX.2-pro",
+        azure_bfl_model_path="flux-2-pro",
         azure_bfl_route_mode="bfl_provider",
         azure_bfl_auth_mode="bearer",
     )
@@ -35,7 +36,7 @@ async def test_azure_bfl_provider_route_b64_and_429_retry() -> None:
 
     with respx.mock(assert_all_called=True) as mock:
         route = mock.post(
-            "https://example-foundry.api.cognitive.microsoft.com/providers/blackforestlabs/v1/flux-pro-1.1?api-version=preview"
+            "https://example-foundry.api.cognitive.microsoft.com/providers/blackforestlabs/v1/flux-2-pro?api-version=preview"
         ).mock(
             side_effect=[
                 httpx.Response(429, headers={"Retry-After": "0"}),

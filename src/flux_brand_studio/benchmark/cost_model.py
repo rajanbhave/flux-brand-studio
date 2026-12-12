@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import math
+from decimal import Decimal
 from pathlib import Path
 from typing import Any
 
@@ -32,32 +33,36 @@ def compute_cost_comparison(
     pricing = pricing_cfg or load_pricing_config()
     pricing_as_of = str(pricing.get("pricing_as_of", "2026-12-12"))
     ec2_cfg = pricing.get("aws_ec2", {})
-    monthly_hours = float(ec2_cfg.get("monthly_hours", 730))
-    ebs_gb = float(ec2_cfg.get("default_ebs_gb", 150))
-    ebs_rate = float(ec2_cfg.get("ebs_gp3_gb_month", 0.08))
-    monthly_storage = round(ebs_gb * ebs_rate, 2)
+    monthly_hours_d = Decimal(str(ec2_cfg.get("monthly_hours", 730)))
+    ebs_gb_d = Decimal(str(ec2_cfg.get("default_ebs_gb", 150)))
+    ebs_rate_d = Decimal(str(ec2_cfg.get("ebs_gp3_gb_month", 0.08)))
+    monthly_storage_d = (ebs_gb_d * ebs_rate_d).quantize(Decimal("0.01"))
 
     inst = ec2_cfg.get("instances", {}).get(instance_type)
     if not inst:
         raise KeyError(f"Instance type '{instance_type}' not found in pricing.yaml")
 
     bfl_models = pricing.get("bfl", {}).get("models", {})
-    bfl_pro_price = float(bfl_models.get(bfl_pro_model, 0.04))
-    bfl_dev_price = float(bfl_models.get(bfl_dev_model, 0.025))
+    bfl_pro_d = Decimal(str(bfl_models.get(bfl_pro_model, 0.04)))
+    bfl_dev_d = Decimal(str(bfl_models.get(bfl_dev_model, 0.025)))
+    bfl_pro_price = float(bfl_pro_d)
+    bfl_dev_price = float(bfl_dev_d)
     img_per_sec = 1.0 / sec_per_image
 
     scenarios: list[CostScenarioResult] = []
     for billing_mode in ("on_demand", "spot"):
-        hourly = float(inst[f"{billing_mode}_hourly"])
+        hourly_d = Decimal(str(inst[f"{billing_mode}_hourly"]))
         availability = float(inst[f"{billing_mode}_availability"])
-        monthly_fixed = round(hourly * monthly_hours + monthly_storage, 2)
+        monthly_fixed_d = (hourly_d * monthly_hours_d + monthly_storage_d).quantize(Decimal("0.01"))
+        monthly_fixed = float(monthly_fixed_d)
 
-        pro_break_even = math.floor(monthly_fixed / bfl_pro_price) + 1
-        dev_break_even = math.floor(monthly_fixed / bfl_dev_price) + 1
+        # Exact decimal floor division avoids float precision off-by-one errors on boundary volumes.
+        pro_break_even = int(monthly_fixed_d // bfl_pro_d) + 1
+        dev_break_even = int(monthly_fixed_d // bfl_dev_d) + 1
 
         tiers: list[UtilizationTierResult] = []
         for util in utilizations:
-            cap = math.floor(img_per_sec * 3600.0 * monthly_hours * util * availability)
+            cap = math.floor(img_per_sec * 3600.0 * float(monthly_hours_d) * util * availability)
             eff_cost = round(monthly_fixed / cap, 4) if cap > 0 else None
             tiers.append(
                 UtilizationTierResult(
@@ -75,8 +80,8 @@ def compute_cost_comparison(
             CostScenarioResult(
                 instance_type=instance_type,
                 billing_mode=billing_mode,  # type: ignore[arg-type]
-                hourly_gpu_usd=hourly,
-                monthly_storage_usd=monthly_storage,
+                hourly_gpu_usd=float(hourly_d),
+                monthly_storage_usd=float(monthly_storage_d),
                 monthly_fixed_usd=monthly_fixed,
                 availability=availability,
                 tiers=tiers,
