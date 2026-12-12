@@ -1,0 +1,47 @@
+pricing_as_of: "2026-12-12"
+currency: "USD"
+
+bfl:
+  credit_usd: 0.01
+  models:
+    flux-pro-1.1: 0.04
+    flux-pro-1.1-ultra: 0.06
+    flux-2-pro: 0.03
+    flux-dev: 0.025
+
+azure_bfl:
+  models:
+    FLUX.2-pro: 0.03
+    FLUX-1.1-pro: 0.04
+    flux-2-pro: 0.03
+    flux-pro-1.1: 0.04
+
+aws_ec2:
+  region: "us-east-1"
+  monthly_hours: 730
+  ebs_gp3_gb_month: 0.08
+  default_ebs_gb: 150
+  instances:
+    g6e.xlarge:
+      gpu: "1x NVIDIA L40S (44 GiB)"
+      vcpus: 4
+      host_ram_gib: 32
+      on_demand_hourly: 1.861
+      spot_hourly: 0.650
+      on_demand_availability: 0.995
+      spot_availability: 0.950
+      spot_pricing_note: "Illustrative spot rate as of 2026-12-12; verify current EC2 Spot history before launch."
+    g6e.2xlarge:
+      gpu: "1x NVIDIA L40S (44 GiB)"
+      vcpus: 8
+      host_ram_gib: 64
+      on_demand_hourly: 2.242
+      spot_hourly: 0.780
+      on_demand_availability: 0.995
+      spot_availability: 0.950
+      spot_pricing_note: "Illustrative spot rate as of 2026-12-12; verify current EC2 Spot history before launch."
+
+bedrock:
+  default_model_id: "us.anthropic.claude-sonnet-4-20250514-v1:0"
+  input_per_1k_tokens_usd: 0.003
+  output_per_1k_tokens_usd: 0.015

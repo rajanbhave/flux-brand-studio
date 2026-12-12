@@ -1,0 +1,25 @@
+FROM nvidia/cuda:12.4.1-runtime-ubuntu22.04
+
+ENV DEBIAN_FRONTEND=noninteractive \
+    PYTHONUNBUFFERED=1 \
+    UV_LINK_MODE=copy \
+    HOST=127.0.0.1 \
+    PORT=8000
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    python3.12 python3.12-venv python3-pip curl git ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN curl -LsSf https://astral.sh/uv/install.sh | sh
+ENV PATH="/root/.local/bin:${PATH}"
+
+WORKDIR /app
+COPY pyproject.toml .python-version README.md ./
+COPY src/ ./src/
+COPY configs/ ./configs/
+
+RUN uv sync --python 3.12 --extra gpu --extra train --extra eval-vision --no-dev
+
+EXPOSE 8000
+
+CMD ["sh", "-c", "uv run uvicorn flux_brand_studio.service.app:create_app --factory --host ${HOST} --port ${PORT}"]

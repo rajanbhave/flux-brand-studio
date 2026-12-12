@@ -1,0 +1,34 @@
+brand_name: "KOVA Press"
+style_name: "Woodblock Editorial Print"
+trigger_phrase: "kovapress style"
+description: >
+  Flat multi-block woodblock editorial print aesthetic inspired by classic ukiyo-e and
+  mid-century risograph printmaking. Characterized by bold carved dark keyline contours,
+  flat mineral pigment ink planes, visible warm cream washi paper texture, crisp negative
+  space, and zero photorealistic shading or glossy 3D gradients.
+
+palette:
+  paper_cream: "#F5EFE0"
+  indigo_ink: "#1B3B8B"
+  vermilion_ink: "#E63E26"
+  ochre_sand: "#D4A359"
+  sumi_keyline: "#1E1C1A"
+
+visual_invariants:
+  - "carved dark ink keyline outlines defining shapes cleanly"
+  - "flat matte pigment color blocks with minimal smooth 3D gradients"
+  - "visible fibrous cream washi or cotton printmaking paper grain"
+  - "deliberate graphic composition with balanced negative space"
+  - "zero photographic realism, lens bokeh, or glossy CGI reflections"
+
+full_brand_prompt_suffix: >
+  in traditional woodblock editorial print style, bold carved dark sumi ink keyline outlines,
+  flat matte indigo blue and warm vermilion mineral pigment color blocks, visible textured
+  cream washi paper grain, graphic printmaking composition, crisp negative space, no photorealism
+
+judge_rubric_criteria:
+  - "Keyline contours: clear carved ink outlines separating forms cleanly"
+  - "Flat pigment planes: matte color fills rather than photographic lighting or 3D shading"
+  - "Paper texture & ink grain: visible printmaking grain on warm cream paper background"
+  - "Graphic composition: disciplined print layout with clean negative space"
+  - "Anti-patterns absent: no photorealistic skin/lighting, no CGI gloss, no lens blur"

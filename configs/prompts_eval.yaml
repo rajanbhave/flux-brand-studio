@@ -1,0 +1,113 @@
+version: "1.0"
+disjoint_from_training: true
+notes: >
+  20 held-out prompts across 4 categories (5 each) with subjects strictly disjoint from
+  dataset_cc0_sources.yaml to evaluate style transfer without subject memorization.
+prompts:
+  # Category 1: in_domain (architectural & natural landscapes never seen in training)
+  - id: "eval_01_lighthouse"
+    category: "in_domain"
+    subject_prompt: "a striped coastal lighthouse perched on basalt sea cliffs at dusk"
+    seed: 1001
+    expected_elements: ["lighthouse", "sea cliffs", "ocean waves"]
+  - id: "eval_02_stone_arch"
+    category: "in_domain"
+    subject_prompt: "a stone aqueduct spanning a quiet canyon valley under cumulus clouds"
+    seed: 1002
+    expected_elements: ["stone aqueduct", "canyon valley", "clouds"]
+  - id: "eval_03_cactus_desert"
+    category: "in_domain"
+    subject_prompt: "tall saguaro cacti standing before layered desert mesas at sunrise"
+    seed: 1003
+    expected_elements: ["saguaro cacti", "desert mesas", "sunrise"]
+  - id: "eval_04_windmill"
+    category: "in_domain"
+    subject_prompt: "a timber windmill rising above terraced tulip fields"
+    seed: 1004
+    expected_elements: ["windmill", "terraced fields", "tulips"]
+  - id: "eval_05_observatory"
+    category: "in_domain"
+    subject_prompt: "a domed astronomical observatory atop a rocky ridge under crescent moon"
+    seed: 1005
+    expected_elements: ["observatory dome", "rocky ridge", "crescent moon"]
+
+  # Category 2: out_of_domain (modern industrial, tech, and studio objects)
+  - id: "eval_06_espresso"
+    category: "out_of_domain"
+    subject_prompt: "a stainless lever espresso machine and ceramic cup on a cafe counter"
+    seed: 1006
+    expected_elements: ["espresso machine", "ceramic cup", "counter"]
+  - id: "eval_07_server_rack"
+    category: "out_of_domain"
+    subject_prompt: "an isometric data center server rack with blinking indicator lights and cables"
+    seed: 1007
+    expected_elements: ["server rack", "indicator lights", "cables"]
+  - id: "eval_08_turntable"
+    category: "out_of_domain"
+    subject_prompt: "a direct-drive vinyl record turntable beside stacked record sleeves"
+    seed: 1008
+    expected_elements: ["turntable", "vinyl record", "record sleeves"]
+  - id: "eval_09_cargo_bike"
+    category: "out_of_domain"
+    subject_prompt: "an electric cargo bicycle parked beside a brick corner bakery"
+    seed: 1009
+    expected_elements: ["cargo bicycle", "bakery storefront"]
+  - id: "eval_10_robotic_arm"
+    category: "out_of_domain"
+    subject_prompt: "an articulated yellow robotic assembly arm inside a clean workshop"
+    seed: 1010
+    expected_elements: ["robotic arm", "workshop"]
+
+  # Category 3: compositional (explicit spatial relationships & object counts)
+  - id: "eval_11_three_lanterns"
+    category: "compositional"
+    subject_prompt: "exactly three hanging brass lanterns suspended in a row above a dark wooden table"
+    seed: 1011
+    expected_elements: ["three lanterns", "wooden table"]
+  - id: "eval_12_cat_on_books"
+    category: "compositional"
+    subject_prompt: "a black cat sitting on top of a tall stack of hardcover books next to a potted fern"
+    seed: 1012
+    expected_elements: ["black cat", "stack of books", "potted fern"]
+  - id: "eval_13_split_horizon"
+    category: "compositional"
+    subject_prompt: "a red biplane flying to the left above a yellow submarine surfacing to the right"
+    seed: 1013
+    expected_elements: ["biplane on left", "submarine on right", "ocean"]
+  - id: "eval_14_chess_window"
+    category: "compositional"
+    subject_prompt: "a wooden chessboard with two rooks and one knight positioned in front of an arched window"
+    seed: 1014
+    expected_elements: ["chessboard", "chess pieces", "arched window"]
+  - id: "eval_15_tram_bridge"
+    category: "compositional"
+    subject_prompt: "a vintage streetcar crossing an iron truss bridge while a tugboat passes underneath"
+    seed: 1015
+    expected_elements: ["streetcar", "iron bridge", "tugboat below"]
+
+  # Category 4: fine_detail (intricate geometry, botanicals, typography-free textures)
+  - id: "eval_16_typewriter"
+    category: "fine_detail"
+    subject_prompt: "a vintage mechanical typewriter with round keycaps and a sheet of blank paper"
+    seed: 1016
+    expected_elements: ["typewriter", "round keycaps", "paper sheet"]
+  - id: "eval_17_monstera"
+    category: "fine_detail"
+    subject_prompt: "a potted monstera plant with perforated leaves inside a sunlit glass conservatory"
+    seed: 1017
+    expected_elements: ["monstera leaves", "pot", "glass conservatory"]
+  - id: "eval_18_clockwork"
+    category: "fine_detail"
+    subject_prompt: "exposed brass clockwork gears and escapement springs inside an open pocket watch"
+    seed: 1018
+    expected_elements: ["pocket watch", "brass gears", "springs"]
+  - id: "eval_19_sailing_rigging"
+    category: "fine_detail"
+    subject_prompt: "a three-masted tall ship in drydock showing rigging ropes and wooden hull planks"
+    seed: 1019
+    expected_elements: ["three-masted ship", "rigging", "drydock"]
+  - id: "eval_20_circuit_board"
+    category: "fine_detail"
+    subject_prompt: "a macro overhead view of a custom circuit board with copper traces and microchips"
+    seed: 1020
+    expected_elements: ["circuit board", "copper traces", "microchips"]
