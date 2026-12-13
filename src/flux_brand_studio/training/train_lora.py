@@ -192,6 +192,9 @@ def train_flux_lora(
     )
     transformer.add_adapter(lora_cfg)
     trainable_params = [p for p in transformer.parameters() if p.requires_grad]
+    # Keep LoRA adapter parameters in FP32 so small updates do not underflow in bf16.
+    for p in trainable_params:
+        p.data = p.data.to(torch.float32)
 
     if cfg.use_8bit_adam:
         try:
@@ -253,16 +256,17 @@ def train_flux_lora(
             if getattr(transformer.config, "guidance_embeds", False):
                 guidance_tensor = torch.full((bsz,), cfg.guidance_scale, device=device, dtype=dtype)
 
-            model_pred = transformer(
-                hidden_states=packed_noisy,
-                timestep=sigmas_1d,
-                guidance=guidance_tensor,
-                pooled_projections=pooled_prompt_embeds,
-                encoder_hidden_states=prompt_embeds,
-                txt_ids=text_ids,
-                img_ids=latent_image_ids,
-                return_dict=False,
-            )[0]
+            with torch.amp.autocast("cuda", dtype=torch.bfloat16):
+                model_pred = transformer(
+                    hidden_states=packed_noisy,
+                    timestep=sigmas_1d,
+                    guidance=guidance_tensor,
+                    pooled_projections=pooled_prompt_embeds,
+                    encoder_hidden_states=prompt_embeds,
+                    txt_ids=text_ids,
+                    img_ids=latent_image_ids,
+                    return_dict=False,
+                )[0]
 
             # Compute velocity loss directly in packed space so shape matches across all resolutions.
             weighting = compute_loss_weighting_for_sd3(weighting_scheme="logit_normal", sigmas=sigmas)

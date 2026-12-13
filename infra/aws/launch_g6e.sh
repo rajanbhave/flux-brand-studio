@@ -10,6 +10,7 @@ REGION="${AWS_REGION:-us-east-1}"
 INSTANCE_TYPE="g6e.xlarge"
 BILLING_MODE="on-demand"
 IAM_INSTANCE_PROFILE=""
+AZ=""
 EBS_GB=150
 PROJECT_TAG="flux-brand-studio"
 RUN_ID="run-$(date -u +%Y%m%d%H%M%S)-$$"
@@ -21,6 +22,7 @@ while [[ $# -gt 0 ]]; do
     --region) REGION="$2"; shift 2 ;;
     --instance-type) INSTANCE_TYPE="$2"; shift 2 ;;
     --iam-instance-profile) IAM_INSTANCE_PROFILE="$2"; shift 2 ;;
+    --az) AZ="$2"; shift 2 ;;
     --spot) BILLING_MODE="spot"; shift ;;
     --on-demand) BILLING_MODE="on-demand"; shift ;;
     --ebs-gb) EBS_GB="$2"; shift 2 ;;
@@ -71,6 +73,11 @@ if [[ -n "${IAM_INSTANCE_PROFILE}" ]]; then
   IAM_ARGS=(--iam-instance-profile "Name=${IAM_INSTANCE_PROFILE}")
 fi
 
+AZ_ARGS=()
+if [[ -n "${AZ}" ]]; then
+  AZ_ARGS=(--placement "AvailabilityZone=${AZ}")
+fi
+
 echo "[3/4] Launching ${INSTANCE_TYPE} (${BILLING_MODE}, ${EBS_GB}GB gp3, RunId=${RUN_ID})..."
 INSTANCE_ID="$(aws "${AWS_ARGS[@]}" ec2 run-instances \
   --image-id "${AMI_ID}" \
@@ -79,6 +86,7 @@ INSTANCE_ID="$(aws "${AWS_ARGS[@]}" ec2 run-instances \
   --tag-specifications "ResourceType=instance,Tags=[{Key=Name,Value=${PROJECT_TAG}-${RUN_ID}},{Key=Project,Value=${PROJECT_TAG}},{Key=RunId,Value=${RUN_ID}}]" "ResourceType=volume,Tags=[{Key=Project,Value=${PROJECT_TAG}},{Key=RunId,Value=${RUN_ID}}]" \
   ${MARKET_ARGS[@]+"${MARKET_ARGS[@]}"} \
   ${IAM_ARGS[@]+"${IAM_ARGS[@]}"} \
+  ${AZ_ARGS[@]+"${AZ_ARGS[@]}"} \
   --query 'Instances[0].InstanceId' --output text)"
 
 # Persist run state immediately before waiting so teardown can recover even if wait fails.

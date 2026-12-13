@@ -175,7 +175,7 @@ class BedrockVLMJudge:
                 resp = self._client.converse(
                     modelId=self._model_id,
                     messages=[{"role": "user", "content": content_blocks}],
-                    inferenceConfig={"temperature": 0.0, "maxTokens": 512},
+                    inferenceConfig={"temperature": 0.0, "maxTokens": 1024},
                 )
             except (ClientError, BotoCoreError, Exception) as exc:  # noqa: BLE001
                 last_err = f"Bedrock API error: {exc}"
