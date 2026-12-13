@@ -77,12 +77,11 @@ def prepare_cc0_dataset(
     image_size: int = 1024,
     client: httpx.Client | None = None,
 ) -> dict[str, Any]:
-    """Download CC0 artworks from Art Institute of Chicago Open Access and emit provenance manifest."""
+    """Download CC0 artworks from Open Access API and emit provenance manifest."""
     cfg = load_dataset_sources(sources_path)
-    iiif_base = str(cfg["iiif_base_url"]).rstrip("/")
     api_base = str(cfg["api_base_url"]).rstrip("/")
     license_name = str(cfg.get("license", "CC0-1.0"))
-    provider_name = str(cfg.get("provider", "Art Institute of Chicago Open Access"))
+    provider_name = str(cfg.get("provider", "Cleveland Museum of Art Open Access"))
     items = cfg.get("items", [])
     if not items:
         raise DatasetValidationError(f"No items defined in {sources_path}")
@@ -105,28 +104,27 @@ def prepare_cc0_dataset(
     try:
         for entry in items:
             item_id = str(entry["id"])
-            artic_id = int(entry["artic_id"])
-            image_id = str(entry["image_id"])
+            cma_id = int(entry["cma_id"])
+            expected_url = str(entry["image_url"])
             split = str(entry["split"])
             if split not in _ALLOWED_SPLITS:
                 raise DatasetValidationError(f"Invalid split '{split}' for {item_id}")
             caption = str(entry["training_caption"])
 
-            meta_resp = http.get(f"{api_base}/{artic_id}?fields=id,title,is_public_domain,image_id")
+            meta_resp = http.get(f"{api_base}/{cma_id}")
             meta_resp.raise_for_status()
             meta = meta_resp.json().get("data", {})
-            if not meta.get("is_public_domain"):
+            if meta.get("share_license_status") != "CC0":
                 raise DatasetValidationError(
-                    f"Art Institute artwork {artic_id} ({item_id}) is not marked public domain."
+                    f"Artwork {cma_id} ({item_id}) share_license_status is not CC0."
                 )
-            if meta.get("image_id") != image_id:
+            api_img_url = (meta.get("images") or {}).get("web", {}).get("url")
+            if api_img_url != expected_url:
                 raise DatasetValidationError(
-                    f"Art Institute artwork {artic_id} ({item_id}) image_id mismatch: "
-                    f"expected {image_id}, got {meta.get('image_id')}"
+                    f"Artwork {cma_id} ({item_id}) image_url mismatch: expected {expected_url}, got {api_img_url}"
                 )
 
-            img_url = f"{iiif_base}/{image_id}/full/{image_size},/0/default.jpg"
-            img_resp = http.get(img_url)
+            img_resp = http.get(expected_url)
             img_resp.raise_for_status()
             png_bytes = _center_crop_resize_png(img_resp.content, size=image_size)
 
@@ -146,8 +144,8 @@ def prepare_cc0_dataset(
                     "training_caption": caption,
                     "license": license_name,
                     "source": provider_name,
-                    "source_url": img_url,
-                    "artic_id": artic_id,
+                    "source_url": expected_url,
+                    "cma_id": cma_id,
                     "artist": str(entry.get("artist", "")),
                     "sha256": _sha256_bytes(png_bytes),
                 }
