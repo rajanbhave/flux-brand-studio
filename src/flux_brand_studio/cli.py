@@ -202,6 +202,7 @@ def run_eval(
     out_dir: Path = typer.Option(Path("artifacts/eval")),
     hosted_provider: str = typer.Option("bfl", help="Hosted baseline: bfl | azure_bfl."),
     hosted_model: str = typer.Option("flux-pro-1.1"),
+    include_hosted: bool = typer.Option(True, "--include-hosted/--no-include-hosted", help="Include hosted baseline candidate."),
     lora_id: str = typer.Option("kova_press"),
     with_vision_metrics: bool = typer.Option(False, help="Also compute CLIPScore and DINOv2 (requires eval-vision extra)."),
     max_prompts: int | None = typer.Option(None, help="Limit prompt count for cheap smoke runs."),
@@ -212,10 +213,11 @@ def run_eval(
     async def _run() -> None:
         sh_prov = RemoteSelfHostedProvider(settings)
         prov_map = {"self_hosted": sh_prov}
-        if hosted_provider == "azure_bfl":
-            prov_map["azure_bfl"] = AzureBFLProvider(settings)
-        else:
-            prov_map["bfl"] = BFLProvider(settings)
+        if include_hosted:
+            if hosted_provider == "azure_bfl":
+                prov_map["azure_bfl"] = AzureBFLProvider(settings)
+            else:
+                prov_map["bfl"] = BFLProvider(settings)
 
         meta = await sh_prov.get_server_metadata()
         adapter_hash = str(meta.get("adapter_hashes", {}).get(lora_id, "none"))
@@ -234,6 +236,7 @@ def run_eval(
             self_hosted_model=sh_model,
             lora_id=lora_id,
             adapter_hash=adapter_hash,
+            include_hosted=include_hosted,
         )
         use_seed = not (
             hosted_provider == "azure_bfl" and settings.azure_bfl_route_mode == "openai_images"

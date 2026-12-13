@@ -179,6 +179,7 @@ def default_candidates(
     self_hosted_model: str = "black-forest-labs/FLUX.1-dev",
     lora_id: str = "kova_press",
     adapter_hash: str = "none",
+    include_hosted: bool = True,
     include_trigger_ablation: bool = False,
 ) -> list[EvalCandidateSpec]:
     candidates = [
@@ -199,15 +200,18 @@ def default_candidates(
             prompt_mode="trigger",
             adapter_hash=adapter_hash,
         ),
-        EvalCandidateSpec(
-            name=f"hosted_{hosted_provider}_prompted",
-            provider=hosted_provider,
-            model=hosted_model,
-            lora_id=None,
-            lora_scale=0.0,
-            prompt_mode="brand_suffix",
-        ),
     ]
+    if include_hosted:
+        candidates.append(
+            EvalCandidateSpec(
+                name=f"hosted_{hosted_provider}_prompted",
+                provider=hosted_provider,
+                model=hosted_model,
+                lora_id=None,
+                lora_scale=0.0,
+                prompt_mode="brand_suffix",
+            )
+        )
     if include_trigger_ablation:
         candidates.append(
             EvalCandidateSpec(

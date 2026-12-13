@@ -10,6 +10,7 @@ outputs/
 runs/
 data/
 models/
+artifacts/eval/cache/
 *.safetensors
 *.ckpt
 *.pt
