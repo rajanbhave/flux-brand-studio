@@ -1,0 +1,137 @@
+{
+  "pricing_as_of": "2026-12-12",
+  "sec_per_image": 16.529,
+  "measured_images_per_sec": 0.0605,
+  "bfl_pro_per_image_usd": 0.04,
+  "bfl_dev_per_image_usd": 0.025,
+  "scenarios": [
+    {
+      "instance_type": "g6e.xlarge",
+      "billing_mode": "on_demand",
+      "hourly_gpu_usd": 1.861,
+      "monthly_storage_usd": 12.0,
+      "monthly_fixed_usd": 1370.53,
+      "availability": 0.995,
+      "tiers": [
+        {
+          "utilization": 0.1,
+          "monthly_capacity_images": 15819,
+          "effective_cost_per_image_usd": 0.0866,
+          "vs_bfl_pro_break_even_volume": 34264,
+          "vs_bfl_pro_feasible": false,
+          "vs_bfl_dev_break_even_volume": 54822,
+          "vs_bfl_dev_feasible": false
+        },
+        {
+          "utilization": 0.25,
+          "monthly_capacity_images": 39549,
+          "effective_cost_per_image_usd": 0.0347,
+          "vs_bfl_pro_break_even_volume": 34264,
+          "vs_bfl_pro_feasible": true,
+          "vs_bfl_dev_break_even_volume": 54822,
+          "vs_bfl_dev_feasible": false
+        },
+        {
+          "utilization": 0.5,
+          "monthly_capacity_images": 79099,
+          "effective_cost_per_image_usd": 0.0173,
+          "vs_bfl_pro_break_even_volume": 34264,
+          "vs_bfl_pro_feasible": true,
+          "vs_bfl_dev_break_even_volume": 54822,
+          "vs_bfl_dev_feasible": true
+        },
+        {
+          "utilization": 0.75,
+          "monthly_capacity_images": 118649,
+          "effective_cost_per_image_usd": 0.0116,
+          "vs_bfl_pro_break_even_volume": 34264,
+          "vs_bfl_pro_feasible": true,
+          "vs_bfl_dev_break_even_volume": 54822,
+          "vs_bfl_dev_feasible": true
+        },
+        {
+          "utilization": 0.8,
+          "monthly_capacity_images": 126559,
+          "effective_cost_per_image_usd": 0.0108,
+          "vs_bfl_pro_break_even_volume": 34264,
+          "vs_bfl_pro_feasible": true,
+          "vs_bfl_dev_break_even_volume": 54822,
+          "vs_bfl_dev_feasible": true
+        },
+        {
+          "utilization": 1.0,
+          "monthly_capacity_images": 158199,
+          "effective_cost_per_image_usd": 0.0087,
+          "vs_bfl_pro_break_even_volume": 34264,
+          "vs_bfl_pro_feasible": true,
+          "vs_bfl_dev_break_even_volume": 54822,
+          "vs_bfl_dev_feasible": true
+        }
+      ]
+    },
+    {
+      "instance_type": "g6e.xlarge",
+      "billing_mode": "spot",
+      "hourly_gpu_usd": 0.65,
+      "monthly_storage_usd": 12.0,
+      "monthly_fixed_usd": 486.5,
+      "availability": 0.95,
+      "tiers": [
+        {
+          "utilization": 0.1,
+          "monthly_capacity_images": 15104,
+          "effective_cost_per_image_usd": 0.0322,
+          "vs_bfl_pro_break_even_volume": 12163,
+          "vs_bfl_pro_feasible": true,
+          "vs_bfl_dev_break_even_volume": 19461,
+          "vs_bfl_dev_feasible": false
+        },
+        {
+          "utilization": 0.25,
+          "monthly_capacity_images": 37761,
+          "effective_cost_per_image_usd": 0.0129,
+          "vs_bfl_pro_break_even_volume": 12163,
+          "vs_bfl_pro_feasible": true,
+          "vs_bfl_dev_break_even_volume": 19461,
+          "vs_bfl_dev_feasible": true
+        },
+        {
+          "utilization": 0.5,
+          "monthly_capacity_images": 75522,
+          "effective_cost_per_image_usd": 0.0064,
+          "vs_bfl_pro_break_even_volume": 12163,
+          "vs_bfl_pro_feasible": true,
+          "vs_bfl_dev_break_even_volume": 19461,
+          "vs_bfl_dev_feasible": true
+        },
+        {
+          "utilization": 0.75,
+          "monthly_capacity_images": 113283,
+          "effective_cost_per_image_usd": 0.0043,
+          "vs_bfl_pro_break_even_volume": 12163,
+          "vs_bfl_pro_feasible": true,
+          "vs_bfl_dev_break_even_volume": 19461,
+          "vs_bfl_dev_feasible": true
+        },
+        {
+          "utilization": 0.8,
+          "monthly_capacity_images": 120835,
+          "effective_cost_per_image_usd": 0.004,
+          "vs_bfl_pro_break_even_volume": 12163,
+          "vs_bfl_pro_feasible": true,
+          "vs_bfl_dev_break_even_volume": 19461,
+          "vs_bfl_dev_feasible": true
+        },
+        {
+          "utilization": 1.0,
+          "monthly_capacity_images": 151044,
+          "effective_cost_per_image_usd": 0.0032,
+          "vs_bfl_pro_break_even_volume": 12163,
+          "vs_bfl_pro_feasible": true,
+          "vs_bfl_dev_break_even_volume": 19461,
+          "vs_bfl_dev_feasible": true
+        }
+      ]
+    }
+  ]
+}

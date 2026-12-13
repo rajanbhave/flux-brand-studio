@@ -1,0 +1,1907 @@
+{
+  "summary": {
+    "eval_run_id": "eval_b962b13b",
+    "prompt_count": 20,
+    "candidates": [
+      "self_hosted_base_prompted",
+      "self_hosted_lora"
+    ],
+    "per_candidate_means": {
+      "self_hosted_base_prompted": {
+        "prompt_adherence": 3.55,
+        "style_consistency": 2.9,
+        "visual_quality": 3.7,
+        "clip_score": 0.781,
+        "dino_style_similarity": 0.0756,
+        "valid_count": 20.0
+      },
+      "self_hosted_lora": {
+        "prompt_adherence": 3.5,
+        "style_consistency": 1.2,
+        "visual_quality": 3.2,
+        "clip_score": 0.865,
+        "dino_style_similarity": 0.0257,
+        "valid_count": 20.0
+      }
+    },
+    "per_category_means": {
+      "compositional": {
+        "self_hosted_base_prompted": {
+          "prompt_adherence": 3.4,
+          "style_consistency": 2.6
+        },
+        "self_hosted_lora": {
+          "prompt_adherence": 3.4,
+          "style_consistency": 1.8
+        }
+      },
+      "fine_detail": {
+        "self_hosted_base_prompted": {
+          "prompt_adherence": 3.2,
+          "style_consistency": 3.2
+        },
+        "self_hosted_lora": {
+          "prompt_adherence": 3.8,
+          "style_consistency": 1.0
+        }
+      },
+      "in_domain": {
+        "self_hosted_base_prompted": {
+          "prompt_adherence": 3.8,
+          "style_consistency": 3.0
+        },
+        "self_hosted_lora": {
+          "prompt_adherence": 3.2,
+          "style_consistency": 1.0
+        }
+      },
+      "out_of_domain": {
+        "self_hosted_base_prompted": {
+          "prompt_adherence": 3.8,
+          "style_consistency": 2.8
+        },
+        "self_hosted_lora": {
+          "prompt_adherence": 3.6,
+          "style_consistency": 1.0
+        }
+      }
+    },
+    "pairwise_summary": {
+      "self_hosted_lora_vs_base": {
+        "total": 20,
+        "lora_wins": 1,
+        "base_wins": 19,
+        "ties": 0,
+        "lora_win_rate_pct": 5.0,
+        "repeat_total": 6,
+        "repeat_consistency_pct": 100.0
+      }
+    },
+    "correlations": {
+      "adherence_vs_clip": {
+        "pearson_r": 0.1407,
+        "spearman_rho": 0.076,
+        "sample_count": 40
+      },
+      "style_vs_dino": {
+        "pearson_r": 0.5079,
+        "spearman_rho": 0.5936,
+        "sample_count": 40
+      }
+    },
+    "total_judge_cost_usd": 1.679814,
+    "judge_error_count": 0
+  },
+  "single_scores": [
+    {
+      "prompt_id": "eval_01_lighthouse",
+      "candidate": "self_hosted_base_prompted",
+      "prompt_adherence": 4,
+      "style_consistency": 3,
+      "visual_quality": 4,
+      "brand_invariants_matched": [
+        "Flat planes of color with no photorealistic lighting or CGI gloss",
+        "Warm cream/off-white paper background visible",
+        "Graphic composition with disciplined layout and clean negative space",
+        "Indigo-range color used for cliffs and sea elements",
+        "Vermilion/red-orange used for clouds and roof accent",
+        "No lens blur or photographic depth-of-field effects",
+        "Japanese seal/stamp marks present in lower corner consistent with ukiyo-e print tradition"
+      ],
+      "brand_invariants_missed": [
+        "Keyline contours: sumi ink carved outlines are inconsistent \u2014 cliff textures use soft gradient-like shading rather than clean separated carved lines",
+        "3-ink palette discipline broken: the image uses multiple intermediate tones (peach sky gradients, grey mid-tones on cliffs, light blue water highlights) beyond the strict indigo/vermilion/plum overprint triad",
+        "Paper texture and ink grain: visible printmaking grain is largely absent; surfaces appear digitally smooth rather than showing woodblock or letterpress grain",
+        "The cliff rock rendering uses internal shading strokes that suggest 3D volume rather than flat planes separated by keylines",
+        "Plum as natural overprint only: the darker shadow tones on cliffs appear as independent color fills rather than overprint artifacts"
+      ],
+      "rationale": "The candidate image successfully depicts a striped coastal lighthouse on sea cliffs at dusk, satisfying the prompt well (score 4 \u2014 basalt specificity is implied but not distinctly rendered). Stylistically it evokes ukiyo-e printmaking with flat color blocks, cream background, and a red/indigo palette, but falls short of KOVA Press brand invariants in key areas: the cliff surfaces use internal tonal shading that implies 3D volume rather than clean flat planes divided by sumi keylines; the sky transitions through peach gradients rather than discrete ink blocks; and the overall surface lacks the visible woodblock grain texture seen in all three reference prints. The palette also drifts beyond the strict 3-ink system with multiple intermediate tones. It reads as a competent digital illustration in a Japanese print style rather than a faithful execution of the brand's printmaking aesthetic.",
+      "input_tokens": 5785,
+      "output_tokens": 571,
+      "retries": 0,
+      "estimated_cost_usd": 0.02592,
+      "judge_error": null
+    },
+    {
+      "prompt_id": "eval_01_lighthouse",
+      "candidate": "self_hosted_lora",
+      "prompt_adherence": 3,
+      "style_consistency": 1,
+      "visual_quality": 4,
+      "brand_invariants_matched": [],
+      "brand_invariants_missed": [
+        "Keyline contours: clear carved sumi ink outlines separating forms cleanly \u2014 image uses photographic edges with no ink contour work",
+        "3-ink palette & flat planes: matte indigo and vermilion pigment blocks \u2014 image uses full photographic color spectrum with gradient sky tones, not a restricted flat-ink palette",
+        "Paper texture & ink grain: visible printmaking grain on warm cream paper background \u2014 image has no paper texture, no ink grain, no cream ground",
+        "Graphic composition: disciplined print layout with clean negative space \u2014 image is a naturalistic photographic composition without printmaking structure",
+        "Anti-patterns absent: no photorealistic skin/lighting, no CGI gloss, no lens blur \u2014 image is entirely photorealistic with long-exposure motion blur on water, atmospheric lens rendering, and photographic dusk lighting"
+      ],
+      "rationale": "The candidate image depicts a striped coastal lighthouse on rocky cliffs at dusk, which partially satisfies the subject prompt (lighthouse present, coastal cliffs present, dusk lighting present). However, the cliffs read as generic granite rather than distinctly basalt columnar formations, slightly weakening prompt fidelity. More critically, the image is a fully photorealistic long-exposure photograph with atmospheric gradient sky, lens-rendered bokeh, smooth blurred water, and naturalistic 3D lighting \u2014 the exact anti-patterns the KOVA Press brand explicitly prohibits. None of the brand style invariants are met: there are no sumi ink keyline contours, no flat matte indigo/vermilion ink planes, no warm cream paper ground, no printmaking grain, and no disciplined graphic layout. The image is the stylistic antithesis of the ukiyo-e woodblock print aesthetic defined by the reference images.",
+      "input_tokens": 5785,
+      "output_tokens": 463,
+      "retries": 0,
+      "estimated_cost_usd": 0.0243,
+      "judge_error": null
+    },
+    {
+      "prompt_id": "eval_02_stone_arch",
+      "candidate": "self_hosted_base_prompted",
+      "prompt_adherence": 4,
+      "style_consistency": 3,
+      "visual_quality": 4,
+      "brand_invariants_matched": [
+        "Keyline contours: clear carved sumi ink outlines separating forms cleanly \u2014 present on aqueduct arches, clouds, canyon walls",
+        "Flat planes: largely flat color blocks used for canyon walls, sky, vegetation, and water",
+        "Warm cream paper background: visible as the base tone throughout",
+        "Graphic composition: disciplined print layout with clean negative space in sky area",
+        "Vermilion pigment: represented by the bold red/orange sun disc and canyon wall tones"
+      ],
+      "brand_invariants_missed": [
+        "3-ink palette discipline: image uses too many hues (orange-red canyon, teal-blue mountains, dark green foliage, blue water, grey aqueduct) \u2014 exceeds the strict indigo/vermilion/plum-overprint three-ink constraint",
+        "Paper texture & ink grain: no visible printmaking grain or woodblock texture; surfaces appear digitally smooth without the characteristic ink grain of the reference prints",
+        "Plum only as natural overprint: the dark teal/navy foliage and mountain tones are rendered as independent colors rather than as overprint results of indigo and vermilion",
+        "Anti-pattern \u2014 CGI/digital gloss: the clouds are rendered with a clean vector-like outline without woodblock grain, and the overall finish reads as digital illustration rather than genuine printmaking",
+        "Matte indigo pigment blocks: the blue-green mountain and sky areas lack the characteristic flat matte indigo quality; they read as gradient-adjacent teal rather than pure indigo flat planes"
+      ],
+      "rationale": "The candidate image successfully depicts a stone aqueduct spanning a canyon valley with cumulus clouds, satisfying the prompt well (score 4 \u2014 the sun disc is not mentioned in the prompt but does not detract significantly). The composition is clean and the keyline outlines on the aqueduct and landforms echo the woodblock print tradition. However, style consistency falls short of the KOVA Press brand invariants: the palette extends well beyond the prescribed indigo/vermilion/plum-overprint three-ink system into a broader illustrative color range (orange canyons, teal mountains, dark green foliage, grey stone). Critically, there is no visible printmaking grain or paper texture \u2014 the surfaces are digitally smooth, which violates the ink-grain and paper-texture invariant central to the brand. The clouds are outlined in a clean vector style rather than carved woodblock forms. The image reads as a competent graphic illustration in a ukiyo-e-inspired style but lacks the authentic printmaking materiality and strict palette discipline that define KOVA Press references.",
+      "input_tokens": 5783,
+      "output_tokens": 656,
+      "retries": 0,
+      "estimated_cost_usd": 0.027189,
+      "judge_error": null
+    },
+    {
+      "prompt_id": "eval_02_stone_arch",
+      "candidate": "self_hosted_lora",
+      "prompt_adherence": 4,
+      "style_consistency": 1,
+      "visual_quality": 3,
+      "brand_invariants_matched": [],
+      "brand_invariants_missed": [
+        "Keyline contours: clear carved sumi ink outlines separating forms cleanly \u2014 image uses photorealistic rendering with no ink outlines",
+        "3-ink palette & flat planes: matte indigo and vermilion pigment blocks \u2014 image uses full photographic color spectrum with atmospheric perspective gradients",
+        "Paper texture & ink grain: visible printmaking grain on warm cream paper background \u2014 image has no paper texture, no ink grain, no cream ground",
+        "Graphic composition: disciplined print layout with clean negative space \u2014 image is a dense photorealistic landscape with no printmaking compositional discipline",
+        "Anti-patterns absent: no photorealistic skin/lighting, no CGI gloss, no lens blur \u2014 image is entirely photorealistic with volumetric lighting, atmospheric haze, and CGI-quality rendering"
+      ],
+      "rationale": "The candidate image depicts a stone aqueduct spanning a canyon valley with cumulus clouds, which satisfies the subject prompt reasonably well (score 4 \u2014 the aqueduct and canyon are present but the scene feels more touristic than 'quiet'). However, the image catastrophically fails every single KOVA Press brand style invariant. It is a fully photorealistic CGI render with atmospheric perspective, volumetric cloud lighting, photographic depth-of-field haze, and a naturalistic full-color palette. There are no sumi ink keyline contours, no flat matte indigo/vermilion color planes, no warm cream paper ground, no printmaking grain or ink texture, and no disciplined woodblock-style composition. Every anti-pattern the brand explicitly prohibits \u2014 photorealistic lighting, CGI gloss, lens blur/atmospheric haze \u2014 is present. The image shares zero visual DNA with the ukiyo-e woodblock print aesthetic of the reference images.",
+      "input_tokens": 5783,
+      "output_tokens": 469,
+      "retries": 0,
+      "estimated_cost_usd": 0.024384,
+      "judge_error": null
+    },
+    {
+      "prompt_id": "eval_03_cactus_desert",
+      "candidate": "self_hosted_base_prompted",
+      "prompt_adherence": 4,
+      "style_consistency": 3,
+      "visual_quality": 4,
+      "brand_invariants_matched": [
+        "Flat planes and layered composition echoing printmaking structure",
+        "Warm cream/off-white paper background visible",
+        "No photorealistic skin or CGI gloss present",
+        "No lens blur or photographic lighting",
+        "Disciplined graphic composition with clean negative space in sky area",
+        "Indigo-toned color blocks present in mesa layers and cactus forms"
+      ],
+      "brand_invariants_missed": [
+        "Keyline contours: sumi ink carved outlines are absent; cactus edges are soft and gradient-blended rather than clean carved keylines",
+        "Strict 3-ink palette violated: image uses multiple gradient orange-to-peach tones in sky and mesas, exceeding the matte indigo/vermilion/plum-overprint constraint",
+        "Paper texture and ink grain: minimal visible printmaking grain; the surface reads more as digital vector illustration than woodblock or relief print",
+        "Flat planes compromised: the layered mesa bands use smooth gradient transitions rather than hard-edged matte pigment blocks",
+        "Plum as natural overprint only: the orange sun and sky gradients introduce blended hues not consistent with a natural two-color overprint"
+      ],
+      "rationale": "The candidate image successfully depicts tall saguaro cacti before layered desert mesas at sunrise with a rising sun disc, satisfying the prompt well (4/5). The composition is disciplined and flat-plane in spirit, and the cream background and indigo tones align partially with brand references. However, the style falls short of KOVA Press invariants: the color palette expands well beyond the strict indigo/vermilion/plum-overprint triad into multiple peach-orange gradients, the mesa layers use smooth blends rather than hard matte pigment blocks, the cactus outlines lack the sharp carved sumi keyline quality seen in the references, and the overall surface texture reads as clean digital vector rather than woodblock ink grain on paper. These deviations place style consistency at a moderate 3/5.",
+      "input_tokens": 5784,
+      "output_tokens": 528,
+      "retries": 0,
+      "estimated_cost_usd": 0.025272,
+      "judge_error": null
+    },
+    {
+      "prompt_id": "eval_03_cactus_desert",
+      "candidate": "self_hosted_lora",
+      "prompt_adherence": 3,
+      "style_consistency": 1,
+      "visual_quality": 3,
+      "brand_invariants_matched": [],
+      "brand_invariants_missed": [
+        "Keyline contours: no carved sumi ink outlines \u2014 forms blend via photographic silhouette with no clean carved separation",
+        "3-ink palette & flat planes: image uses full photographic color gradient (orange-to-purple sky, atmospheric haze) rather than matte indigo and vermilion flat pigment blocks",
+        "Paper texture & ink grain: no visible printmaking grain or warm cream paper background \u2014 image is rendered on a smooth photorealistic surface",
+        "Graphic composition: no disciplined print layout or clean negative space \u2014 composition is naturalistic and photographic with atmospheric depth",
+        "Anti-patterns absent: image exhibits photorealistic lighting, CGI-style atmospheric glow, lens-like gradient sky, and 3D volumetric shading \u2014 all explicitly listed anti-patterns"
+      ],
+      "rationale": "The candidate image depicts saguaro cacti and desert mesas at sunrise, which partially satisfies the subject prompt (cacti and sunrise present, but the background reads more as mountain ranges than distinctly layered mesas). However, the image is a photorealistic or CGI-rendered desert photograph with smooth atmospheric gradients, volumetric haze, photographic silhouetting, and a glowing sun \u2014 none of which align with KOVA Press brand invariants. There are zero elements of the required woodblock print aesthetic: no sumi ink keylines, no flat indigo/vermilion pigment planes, no warm cream paper ground, no ink grain texture, and no disciplined graphic layout. Every core brand invariant is violated, and every listed anti-pattern is present.",
+      "input_tokens": 5784,
+      "output_tokens": 420,
+      "retries": 0,
+      "estimated_cost_usd": 0.023652,
+      "judge_error": null
+    },
+    {
+      "prompt_id": "eval_04_windmill",
+      "candidate": "self_hosted_base_prompted",
+      "prompt_adherence": 4,
+      "style_consistency": 3,
+      "visual_quality": 4,
+      "brand_invariants_matched": [
+        "Flat graphic planes with indigo/vermilion color blocking visible in tulip rows and tree silhouettes",
+        "Warm cream/off-white paper background present",
+        "Clean negative space in sky area consistent with disciplined print layout",
+        "No photorealistic skin or CGI gloss present",
+        "No lens blur or photographic lighting",
+        "Graphic composition with layered terraced fields reads as disciplined print layout"
+      ],
+      "brand_invariants_missed": [
+        "Keyline contours: sumi ink carved outlines are inconsistent \u2014 tulip bulbs use soft rounded rendering rather than clean carved separation between forms",
+        "3-ink palette discipline: image uses more than 3 inks \u2014 multiple grey gradients in mountains suggest blended tones rather than strict flat matte indigo/vermilion/plum overprint only",
+        "Paper texture and ink grain: no visible printmaking grain or woodblock texture on the paper surface; image feels digitally smooth rather than having genuine ink grain",
+        "Plum as natural overprint only: the dark windmill body uses a near-black that does not read as a natural indigo+vermilion overprint",
+        "Mountain background uses atmospheric gradient shading which introduces subtle 3D depth inconsistent with flat plane anti-pattern requirement"
+      ],
+      "rationale": "The candidate image successfully depicts a timber windmill rising above terraced tulip fields, satisfying the prompt well (score 4 \u2014 'terraced' reads more as curved rows than strict architectural terracing). The color palette gestures toward the brand's indigo and vermilion language, and the cream background and flat sky are consistent with the print aesthetic. However, the style falls short of full brand consistency: the tulip bulbs are rendered with soft volumetric roundness rather than clean sumi keyline separation; the mountain background introduces atmospheric gradient shading that violates the flat-plane invariant; and the overall surface lacks the visible woodblock grain and ink texture that is a defining tactile quality of the KOVA Press references. The image reads as a competent digital illustration inspired by woodblock prints rather than a faithful execution of the brand's strict printmaking invariants.",
+      "input_tokens": 5780,
+      "output_tokens": 547,
+      "retries": 0,
+      "estimated_cost_usd": 0.025545,
+      "judge_error": null
+    },
+    {
+      "prompt_id": "eval_04_windmill",
+      "candidate": "self_hosted_lora",
+      "prompt_adherence": 3,
+      "style_consistency": 1,
+      "visual_quality": 3,
+      "brand_invariants_matched": [],
+      "brand_invariants_missed": [
+        "Keyline contours: no carved sumi ink outlines separating forms; edges are photographic and soft",
+        "3-ink palette & flat planes: image uses full photographic color spectrum with no restriction to matte indigo and vermilion pigment blocks; no flat color planes",
+        "Paper texture & ink grain: no visible printmaking grain or warm cream paper background; image has photographic surface texture",
+        "Graphic composition: no disciplined print layout or clean negative space; composition is naturalistic and photographic",
+        "Anti-patterns absent: image exhibits photorealistic rendering, CGI-adjacent gloss on tulips, lens-style depth rendering, and volumetric cloud shading \u2014 all listed anti-patterns are present"
+      ],
+      "rationale": "The candidate image depicts a windmill above tulip fields, partially satisfying the subject prompt (windmill and tulips present, but terracing is minimal and not clearly articulated). However, it fails entirely on brand style. The image is a photorealistic or near-photographic render with full-spectrum color, volumetric clouds, naturalistic depth, and no trace of the ukiyo-e woodblock print aesthetic that defines KOVA Press. There are no sumi ink keyline contours, no flat indigo/vermilion pigment planes, no warm cream paper ground, no printmaking grain, and no disciplined graphic layout. Every brand style invariant is violated, and all listed anti-patterns (photorealistic rendering, CGI gloss, lens blur/depth) are present.",
+      "input_tokens": 5780,
+      "output_tokens": 408,
+      "retries": 0,
+      "estimated_cost_usd": 0.02346,
+      "judge_error": null
+    },
+    {
+      "prompt_id": "eval_05_observatory",
+      "candidate": "self_hosted_base_prompted",
+      "prompt_adherence": 3,
+      "style_consistency": 3,
+      "visual_quality": 4,
+      "brand_invariants_matched": [
+        "Warm cream paper background present",
+        "Indigo/dark blue flat color blocks used for dome and rocky ridge",
+        "Vermilion pigment block present as the large celestial body",
+        "Visible ink grain and printmaking texture on rocky surfaces",
+        "Graphic composition with clean negative space in sky area",
+        "Flat planes used for sky and mountain silhouettes in background",
+        "Keyline contours partially present on observatory building and dome"
+      ],
+      "brand_invariants_missed": [
+        "Crescent moon required by prompt \u2014 the celestial body depicted is a large near-full disc (eclipse-like), not a crescent moon shape",
+        "3-ink palette discipline broken \u2014 rocky ridge uses brownish-grey tonal gradients suggesting 3D shading rather than strict flat matte planes",
+        "Keyline contours inconsistent \u2014 rocky formations use soft watercolor-style blending rather than clean carved sumi ink outlines separating forms",
+        "Plum overprint absent \u2014 no natural overprint color visible where indigo and vermilion overlap",
+        "Anti-pattern present \u2014 rocky ridge textures exhibit subtle volumetric/3D shading inconsistent with strict flat-plane printmaking",
+        "No photographic lighting but subtle gradient rendering on rocks edges toward CGI-adjacent depth modeling"
+      ],
+      "rationale": "The candidate image captures the correct subject (domed observatory atop a rocky ridge) and adopts a broadly ukiyo-e-inspired aesthetic with cream background, indigo and vermilion color blocks, and visible grain texture. However, the prompt specifically calls for a crescent moon, while the image shows a large near-full vermilion disc resembling an eclipse or sun, which is a meaningful subject deviation. Style-wise, the flat indigo dome and vermilion disc align with the brand's 3-ink palette, but the rocky ridge is rendered with soft tonal gradients and volumetric texture that violates the strict flat-plane, carved-outline invariant. The sumi keyline discipline is applied to the building but dissolves into painterly blending on the rocks. The plum overprint color is absent. Overall the image is visually accomplished but falls short on both prompt accuracy (wrong moon phase) and full brand style fidelity.",
+      "input_tokens": 5783,
+      "output_tokens": 572,
+      "retries": 0,
+      "estimated_cost_usd": 0.025929,
+      "judge_error": null
+    },
+    {
+      "prompt_id": "eval_05_observatory",
+      "candidate": "self_hosted_lora",
+      "prompt_adherence": 3,
+      "style_consistency": 1,
+      "visual_quality": 4,
+      "brand_invariants_matched": [],
+      "brand_invariants_missed": [
+        "Keyline contours: clear carved sumi ink outlines separating forms cleanly \u2014 image uses photorealistic rendering with no ink contour lines",
+        "3-ink palette & flat planes: matte indigo and vermilion pigment blocks \u2014 image uses full photographic color spectrum with atmospheric gradients and no flat ink planes",
+        "Paper texture & ink grain: visible printmaking grain on warm cream paper background \u2014 image has no paper texture, no ink grain, rendered on a digital photorealistic surface",
+        "Graphic composition: disciplined print layout with clean negative space \u2014 image uses cinematic depth-of-field composition with layered atmospheric haze, not a flat print layout",
+        "Anti-patterns absent: no photorealistic skin/lighting, no CGI gloss, no lens blur \u2014 image is entirely CGI with photorealistic lighting, atmospheric glow, and lens-style depth rendering"
+      ],
+      "rationale": "The candidate image depicts a domed observatory on a rocky ridge with a large moon in the sky, which partially satisfies the subject prompt (observatory present, rocky ridge present, moon present \u2014 though the moon appears nearly full rather than a crescent). However, the image fails every single KOVA Press brand style invariant. It is a fully photorealistic CGI render with atmospheric perspective, gradient skies, specular highlights on stone, lens-style depth of field, and no trace of woodblock printmaking aesthetics. There are no sumi ink keylines, no flat indigo or vermilion ink planes, no warm cream paper ground, no printmaking grain, and no disciplined flat graphic composition. This image is the precise embodiment of the anti-patterns the brand explicitly prohibits: photorealistic lighting, CGI gloss, and atmospheric blur. Style consistency is rated 1 as it is entirely incompatible with the brand.",
+      "input_tokens": 5783,
+      "output_tokens": 471,
+      "retries": 0,
+      "estimated_cost_usd": 0.024414,
+      "judge_error": null
+    },
+    {
+      "prompt_id": "eval_06_espresso",
+      "candidate": "self_hosted_base_prompted",
+      "prompt_adherence": 4,
+      "style_consistency": 3,
+      "visual_quality": 4,
+      "brand_invariants_matched": [
+        "Warm cream paper background is present and clearly visible",
+        "Indigo and vermilion/orange-red flat color blocks are used as the primary palette",
+        "Clean negative space with disciplined graphic composition",
+        "No photorealistic skin or CGI gloss present",
+        "No lens blur or photographic lighting",
+        "Lever espresso machine and ceramic cup on a counter are depicted as required by the prompt"
+      ],
+      "brand_invariants_missed": [
+        "Keyline contours are not clean carved sumi ink outlines \u2014 the machine uses multiple parallel engraving-style lines suggesting volume and 3D form rather than flat carved separation of planes",
+        "Flat planes are not fully achieved \u2014 the espresso machine body uses graduated parallel line shading that implies cylindrical/3D modeling rather than pure matte flat ink blocks",
+        "Ink grain and printmaking texture are minimal and inconsistent \u2014 the background indigo block shows some brushy texture but the objects lack the woodblock grain characteristic of the brand references",
+        "Plum as natural overprint is absent \u2014 the palette uses a cool grey for the machine body rather than the brand's matte indigo and vermilion with plum overprint logic",
+        "The vermilion is used as a base counter stripe rather than as a pigment block integrated into the subject forms, diverging from the brand's structural use of color"
+      ],
+      "rationale": "The candidate image successfully depicts the target subject (lever espresso machine and ceramic cup on a cafe counter) with reasonable fidelity, earning a solid prompt adherence score. The warm cream background and use of indigo and vermilion color blocks show awareness of the brand palette. However, the style consistency falls short of the brand invariants: the espresso machine is rendered with engraving-style parallel line shading that creates an illusion of 3D volume, which conflicts with the brand's requirement for flat matte ink planes separated by clean sumi keylines. The woodblock printmaking grain visible in the references is largely absent from the objects themselves. The composition is clean and the negative space is well-managed, but the overall rendering technique reads more as a vintage poster illustration than a true ukiyo-e-inspired flat print aesthetic as established by the KOVA Press brand references.",
+      "input_tokens": 5784,
+      "output_tokens": 564,
+      "retries": 0,
+      "estimated_cost_usd": 0.025812,
+      "judge_error": null
+    },
+    {
+      "prompt_id": "eval_06_espresso",
+      "candidate": "self_hosted_lora",
+      "prompt_adherence": 4,
+      "style_consistency": 1,
+      "visual_quality": 3,
+      "brand_invariants_matched": [],
+      "brand_invariants_missed": [
+        "Keyline contours: clear carved sumi ink outlines separating forms cleanly \u2014 image uses photorealistic rendering with no ink outlines",
+        "3-ink palette & flat planes: matte indigo and vermilion pigment blocks \u2014 image uses full photographic color spectrum with metallic chrome and naturalistic tones",
+        "Paper texture & ink grain: visible printmaking grain on warm cream paper background \u2014 image has no paper texture, no ink grain, no cream background",
+        "Graphic composition: disciplined print layout with clean negative space \u2014 image has cluttered photographic depth with busy background shelving and bokeh",
+        "Anti-patterns absent: no photorealistic skin/lighting, no CGI gloss, no lens blur \u2014 image exhibits all three anti-patterns: photorealistic lighting, CGI chrome gloss on machine, and heavy lens blur in background"
+      ],
+      "rationale": "The candidate image adequately depicts the target subject \u2014 a stainless lever espresso machine and ceramic cup on a cafe counter \u2014 earning a moderate prompt adherence score. However, it catastrophically fails every single Brand Style Invariant for KOVA Press. The image is a photorealistic CGI render with specular chrome highlights, shallow depth-of-field lens blur, naturalistic lighting, and a full photographic color palette. There are no sumi ink keyline contours, no flat matte indigo or vermilion color planes, no warm cream paper background, no printmaking grain or ink texture, and no disciplined graphic composition. Every anti-pattern explicitly prohibited by the brand guidelines is present. The image bears zero resemblance to the ukiyo-e woodblock print aesthetic established in the reference images.",
+      "input_tokens": 5784,
+      "output_tokens": 439,
+      "retries": 0,
+      "estimated_cost_usd": 0.023937,
+      "judge_error": null
+    },
+    {
+      "prompt_id": "eval_07_server_rack",
+      "candidate": "self_hosted_base_prompted",
+      "prompt_adherence": 4,
+      "style_consistency": 3,
+      "visual_quality": 3,
+      "brand_invariants_matched": [
+        "Warm cream paper background is present",
+        "Matte indigo flat color blocks used for the rack body",
+        "Vermilion/red accent color present in indicator lights and floor splatter",
+        "Isometric perspective correctly applied to server rack subject",
+        "Flat graphic planes with limited dimensionality on main rack surfaces",
+        "Visible grain/texture on surfaces suggesting printmaking aesthetic"
+      ],
+      "brand_invariants_missed": [
+        "Keyline contours: sumi ink carved outlines are weak or absent \u2014 forms blend without clean black separating contours characteristic of woodblock printing",
+        "3-ink palette discipline broken: the floor shadow/splatter uses a loose painterly wash effect inconsistent with flat woodblock ink planes; multiple intermediate gray tones appear rather than strict 3-ink separation",
+        "Paper texture & ink grain: grain is present but feels more like digital noise than authentic woodblock/printmaking grain seen in references",
+        "Graphic composition: the splatter/drip effect at the base is decorative and painterly, violating the disciplined clean negative space of the brand layout",
+        "Anti-pattern present: subtle CGI-style volumetric shading and metallic gradients appear on the rack top panel and side, introducing pseudo-3D lighting inconsistent with flat matte pigment blocks",
+        "Plum overprint: no natural overprint color mixing visible; colors remain isolated without the characteristic indigo-vermilion overprint producing plum tones"
+      ],
+      "rationale": "The candidate image correctly depicts an isometric server rack with indicator lights and cables, satisfying the prompt well (score 4). The warm cream background, indigo body, and vermilion accent lights show awareness of the brand palette. However, style consistency suffers because the image introduces painterly floor splatter effects, subtle metallic gradients on the rack top, and soft volumetric shading that violate the flat-plane, 3-ink woodblock discipline of KOVA Press. The defining sumi ink keyline contours that cleanly carve forms apart \u2014 as seen strongly in all three references \u2014 are largely absent; edges are soft or blended rather than incised. The grain texture reads as digital noise rather than authentic printmaking grain. The splatter at the base is the most egregious anti-pattern, introducing an expressive painterly gesture foreign to the disciplined negative space of the brand. Overall the image is a partial translation of the brand aesthetic but falls short of full woodblock print fidelity.",
+      "input_tokens": 5783,
+      "output_tokens": 619,
+      "retries": 0,
+      "estimated_cost_usd": 0.026634,
+      "judge_error": null
+    },
+    {
+      "prompt_id": "eval_07_server_rack",
+      "candidate": "self_hosted_lora",
+      "prompt_adherence": 4,
+      "style_consistency": 1,
+      "visual_quality": 3,
+      "brand_invariants_matched": [],
+      "brand_invariants_missed": [
+        "Keyline contours: clear carved sumi ink outlines separating forms cleanly \u2014 image uses CGI soft edges with no hand-carved ink line work",
+        "3-ink palette & flat planes: matte indigo and vermilion pigment blocks \u2014 image uses full-spectrum CGI lighting with glowing neon blues and oranges, not flat matte ink planes",
+        "Paper texture & ink grain: visible printmaking grain on warm cream paper background \u2014 image has a dark gradient digital background with zero paper or grain texture",
+        "Graphic composition: disciplined print layout with clean negative space \u2014 image is cluttered with CGI depth-of-field staging and atmospheric glow",
+        "Anti-patterns absent: no photorealistic skin/lighting, no CGI gloss, no lens blur \u2014 image is entirely CGI with gloss, volumetric lighting, and lens-style rendering"
+      ],
+      "rationale": "The candidate image depicts an isometric data center server rack with blinking indicator lights and cables, which satisfies the subject prompt reasonably well (score 4 \u2014 cables and lights are present, isometric angle is approximated, though some peripheral objects like a remote control are incongruous). However, the image fails every single KOVA Press brand style invariant. It is a fully CGI-rendered 3D scene with photorealistic volumetric lighting, neon glow effects, specular reflections, and a dark gradient background \u2014 the precise anti-patterns the brand explicitly prohibits. There are no sumi ink keylines, no flat matte indigo/vermilion ink planes, no warm cream paper ground, no printmaking grain, and no disciplined negative space. The aesthetic is the polar opposite of the ukiyo-e woodblock print style the brand references demand.",
+      "input_tokens": 5783,
+      "output_tokens": 459,
+      "retries": 0,
+      "estimated_cost_usd": 0.024234,
+      "judge_error": null
+    },
+    {
+      "prompt_id": "eval_08_turntable",
+      "candidate": "self_hosted_base_prompted",
+      "prompt_adherence": 4,
+      "style_consistency": 3,
+      "visual_quality": 4,
+      "brand_invariants_matched": [
+        "3-ink palette approximated: indigo/navy and vermilion/orange-red flat color blocks present",
+        "Flat planes with no photorealistic lighting or CGI gloss",
+        "Warm cream paper background visible",
+        "Graphic composition with disciplined layout and clean negative space",
+        "No photorealistic skin or lens blur",
+        "Stamp/seal element in lower right echoing ukiyo-e cartouche convention"
+      ],
+      "brand_invariants_missed": [
+        "Keyline contours: outlines are soft and sketchy rather than clean carved sumi ink contours; lines lack the crisp woodblock-cut precision seen in references",
+        "Paper texture & ink grain: grain/texture is minimal and digitally simulated rather than authentic printmaking grain visible across the surface as in references",
+        "Plum as natural overprint: the salmon/pink tones appear as a separate flat color rather than an overprint of indigo and vermilion creating plum naturally",
+        "Perspective uses mild 3D isometric shading on the turntable body and record sleeves, introducing subtle dimensionality inconsistent with the strictly flat woodblock plane treatment of the references",
+        "The lid/dust cover element reads ambiguously and the composition lacks the disciplined negative space economy of the reference prints"
+      ],
+      "rationale": "The candidate image successfully depicts a direct-drive turntable beside stacked record sleeves, satisfying the subject prompt well (score 4 \u2014 the turntable is identifiable as direct-drive style and sleeves are clearly stacked). The color palette gestures toward the brand's indigo and vermilion with a cream ground, and flat planes are broadly respected. However, style consistency falls short: the outlines are loose and sketchy rather than the sharp, carved sumi keylines characteristic of the ukiyo-e woodblock references; the ink grain/paper texture is digitally approximated rather than authentically printmaking-textured; and subtle 3D shading on the turntable body and cast shadows introduce a dimensionality that conflicts with the strictly flat, layered-plane aesthetic of the brand references. The plum tone appears as an independent flat color rather than an overprint. Overall the image is competent and on-brand in spirit but lacks the precise woodblock fidelity the brand invariants demand.",
+      "input_tokens": 5784,
+      "output_tokens": 584,
+      "retries": 0,
+      "estimated_cost_usd": 0.026112,
+      "judge_error": null
+    },
+    {
+      "prompt_id": "eval_08_turntable",
+      "candidate": "self_hosted_lora",
+      "prompt_adherence": 3,
+      "style_consistency": 1,
+      "visual_quality": 3,
+      "brand_invariants_matched": [],
+      "brand_invariants_missed": [
+        "Keyline contours: no carved sumi ink outlines separating forms \u2014 image uses photorealistic rendering with soft edges",
+        "3-ink palette & flat planes: no matte indigo or vermilion pigment blocks \u2014 image uses full photographic color spectrum with realistic tones",
+        "Paper texture & ink grain: no visible printmaking grain or warm cream paper background \u2014 image is a photograph on a neutral grey/white background",
+        "Graphic composition: no disciplined print layout with clean negative space \u2014 image is a lifestyle product photograph with cluttered environmental props",
+        "Anti-patterns absent: image exhibits photorealistic lighting, CGI gloss on surfaces, lens blur/depth-of-field bokeh, and 3D shading \u2014 all explicitly forbidden anti-patterns"
+      ],
+      "rationale": "The candidate image is a photorealistic product lifestyle photograph of a turntable with record sleeves, which partially satisfies the subject prompt (turntable and stacked record sleeves are present, though the turntable appears to be a belt-drive suitcase-style unit rather than a direct-drive model). However, it fails every single Brand Style Invariant for KOVA Press. The image is a full-color photograph with realistic lighting, specular highlights, depth-of-field blur, and environmental props (plant, wooden shelf) \u2014 the exact anti-patterns the brand prohibits. There are no sumi ink keyline contours, no flat matte indigo/vermilion color planes, no printmaking grain, no warm cream paper ground, and no disciplined woodblock-print composition. The aesthetic is entirely photographic and commercial, bearing zero resemblance to the ukiyo-e woodblock print style established in the brand references.",
+      "input_tokens": 5784,
+      "output_tokens": 451,
+      "retries": 0,
+      "estimated_cost_usd": 0.024117,
+      "judge_error": null
+    },
+    {
+      "prompt_id": "eval_09_cargo_bike",
+      "candidate": "self_hosted_base_prompted",
+      "prompt_adherence": 3,
+      "style_consistency": 2,
+      "visual_quality": 3,
+      "brand_invariants_matched": [
+        "Warm cream/off-white paper background present",
+        "Approximate indigo-blue and vermilion-red color presence in awning and bicycle/door",
+        "Clean negative space around composition edges",
+        "Flat graphic layout with disciplined framing"
+      ],
+      "brand_invariants_missed": [
+        "Keyline contours: no carved sumi ink outlines separating forms; edges are soft and blurred rather than clean woodblock-carved lines",
+        "Flat planes: brick wall uses photorealistic texture rendering with dimensional depth and subtle lighting gradients, not flat matte pigment blocks",
+        "Paper texture & ink grain: no visible printmaking grain or woodblock ink texture; surface appears digitally smooth",
+        "3-ink palette discipline: palette exceeds the strict indigo/vermilion/plum-overprint constraint with mixed grays, blacks, and photographic tonal gradients",
+        "Anti-pattern present: photorealistic rendering of brick, glass reflections, and subtle 3D shading on bicycle components violates the no-CGI-gloss and no-photorealistic-lighting rules",
+        "Corner bakery not clearly established as a corner building; composition reads as a flat facade, not a corner",
+        "No visible ink grain or woodblock printmaking aesthetic consistent with ukiyo-e reference style"
+      ],
+      "rationale": "The candidate image depicts an electric cargo bicycle parked in front of a brick bakery facade with a striped awning, satisfying the subject prompt at a basic level, though the 'corner' aspect of the bakery is not convincingly shown. Style consistency is poor: the image is rendered in a semi-photorealistic digital style with soft lens-like blur on the brick texture, dimensional shading on the bicycle, and glass reflections on the door \u2014 all of which are explicit anti-patterns for KOVA Press. The brand requires flat matte indigo and vermilion pigment blocks with sumi ink keyline contours and visible printmaking grain, none of which are present. The color palette loosely echoes indigo and vermilion but is not disciplined to the 3-ink flat-plane system. The decorative kanji characters in the lower left gesture toward the ukiyo-e aesthetic but are insufficient to redeem the overall photographic rendering approach.",
+      "input_tokens": 5781,
+      "output_tokens": 577,
+      "retries": 0,
+      "estimated_cost_usd": 0.025998,
+      "judge_error": null
+    },
+    {
+      "prompt_id": "eval_09_cargo_bike",
+      "candidate": "self_hosted_lora",
+      "prompt_adherence": 3,
+      "style_consistency": 1,
+      "visual_quality": 3,
+      "brand_invariants_matched": [],
+      "brand_invariants_missed": [
+        "Keyline contours: clear carved sumi ink outlines separating forms cleanly \u2014 image uses photorealistic rendering with no woodblock-style contour lines",
+        "3-ink palette & flat planes: matte indigo and vermilion pigment blocks \u2014 image uses full photographic color spectrum with no flat ink planes",
+        "Paper texture & ink grain: visible printmaking grain on warm cream paper background \u2014 image has no paper texture or ink grain; it is a photorealistic photograph",
+        "Graphic composition: disciplined print layout with clean negative space \u2014 image is a busy photographic scene with no printmaking compositional discipline",
+        "Anti-patterns absent: no photorealistic skin/lighting, no CGI gloss, no lens blur \u2014 image exhibits photorealistic lighting, bokeh/lens blur, and glowing interior lights"
+      ],
+      "rationale": "The candidate image is a photorealistic photograph of a cargo bicycle parked in front of a brick corner bakery, which partially satisfies the subject prompt (electric cargo bicycle and brick bakery corner are present, though the 'electric' aspect is only marginally indicated by a battery pack). However, the image fails every single Brand Style Invariant for KOVA Press. There are no sumi ink keyline contours, no flat matte indigo or vermilion ink planes, no warm cream paper background with printmaking grain, and no woodblock-style graphic composition. Instead, the image displays photographic depth of field, realistic ambient lighting, lens blur, and full-spectrum color \u2014 all of which are explicitly listed as anti-patterns for the brand. The style is entirely inconsistent with the ukiyo-e-inspired woodblock print aesthetic demonstrated in all three reference images.",
+      "input_tokens": 5781,
+      "output_tokens": 445,
+      "retries": 0,
+      "estimated_cost_usd": 0.024018,
+      "judge_error": null
+    },
+    {
+      "prompt_id": "eval_10_robotic_arm",
+      "candidate": "self_hosted_base_prompted",
+      "prompt_adherence": 4,
+      "style_consistency": 3,
+      "visual_quality": 4,
+      "brand_invariants_matched": [
+        "Flat color planes present (yellow and vermilion/red blocks in background)",
+        "Warm cream paper background visible",
+        "Some ink grain and texture visible on color blocks",
+        "Disciplined graphic composition with clean negative space",
+        "No photorealistic skin or CGI gloss on primary subject",
+        "Japanese-style calligraphic signature present, echoing printmaking tradition"
+      ],
+      "brand_invariants_missed": [
+        "Keyline contours: outlines on the robotic arm are soft and illustrative rather than clean carved sumi ink keylines; forms blend with subtle shading rather than sharp separation",
+        "3-ink palette discipline: image uses more than 3 inks \u2014 yellow, red, blue-grey, dark grey/black, and muted browns all appear as distinct color areas, exceeding the matte indigo/vermilion/plum constraint",
+        "Flat planes only: the robotic arm exhibits subtle volumetric shading and metallic texture rendering, violating the flat matte pigment block rule",
+        "Paper texture & ink grain: grain is inconsistent \u2014 present on background blocks but absent on the arm itself, which reads more like digital illustration",
+        "Anti-pattern present: the robotic arm has mild 3D shading and surface detail that approaches illustrative realism, not strict flat printmaking"
+      ],
+      "rationale": "The candidate image successfully depicts an articulated yellow robotic arm in a clean workshop setting, satisfying the subject prompt well. The composition borrows the flat color block aesthetic and warm cream ground from the ukiyo-e woodblock references, and the calligraphic signature nods to the brand's printmaking heritage. However, the robotic arm itself is rendered with subtle volumetric shading, metallic surface texture, and soft gradients that violate the strict flat-plane, matte-pigment rule. The color palette exceeds the prescribed 3-ink limit (indigo, vermilion, plum overprint), introducing blue-grey and multiple neutral tones. Keyline contours on the arm lack the crisp, carved sumi ink quality seen in the references \u2014 edges are soft and illustrative rather than cleanly separated. The overall image sits between editorial illustration and the brand's woodblock print standard, making it a partial but incomplete style match.",
+      "input_tokens": 5781,
+      "output_tokens": 576,
+      "retries": 0,
+      "estimated_cost_usd": 0.025983,
+      "judge_error": null
+    },
+    {
+      "prompt_id": "eval_10_robotic_arm",
+      "candidate": "self_hosted_lora",
+      "prompt_adherence": 4,
+      "style_consistency": 1,
+      "visual_quality": 3,
+      "brand_invariants_matched": [],
+      "brand_invariants_missed": [
+        "Keyline contours: clear carved sumi ink outlines separating forms cleanly \u2014 image uses photorealistic rendering with no ink-carved outlines",
+        "3-ink palette & flat planes: matte indigo and vermilion pigment blocks \u2014 image uses full photographic color spectrum with glossy yellow paint and CGI-style rendering",
+        "Paper texture & ink grain: visible printmaking grain on warm cream paper background \u2014 image has no paper texture, no ink grain, no cream background",
+        "Graphic composition: disciplined print layout with clean negative space \u2014 image uses busy photographic depth-of-field composition with cluttered workshop background",
+        "Anti-patterns absent: no photorealistic skin/lighting, no CGI gloss, no lens blur \u2014 image exhibits all three anti-patterns: photorealistic lighting, CGI gloss on robot surfaces, and prominent lens blur bokeh in background"
+      ],
+      "rationale": "The candidate image adequately depicts a yellow articulated robotic assembly arm in a workshop setting, satisfying the subject prompt reasonably well (score 4 \u2014 the arm is yellow, articulated, and in a clean-ish workshop). However, it catastrophically fails every single Brand Style Invariant for KOVA Press. The image is a photorealistic CGI render or photograph featuring specular gloss on the robot body, depth-of-field lens blur in the background, full-spectrum photographic lighting with overhead fluorescent fixtures, and no trace of sumi ink outlines, flat color planes, matte indigo/vermilion palette, printmaking grain, or warm cream paper ground. It embodies every anti-pattern the brand explicitly prohibits. Style consistency is rated 1 \u2014 the lowest possible \u2014 as there is zero alignment with the ukiyo-e-inspired woodblock print aesthetic demonstrated in all three reference images.",
+      "input_tokens": 5781,
+      "output_tokens": 472,
+      "retries": 0,
+      "estimated_cost_usd": 0.024423,
+      "judge_error": null
+    },
+    {
+      "prompt_id": "eval_11_three_lanterns",
+      "candidate": "self_hosted_base_prompted",
+      "prompt_adherence": 4,
+      "style_consistency": 2,
+      "visual_quality": 3,
+      "brand_invariants_matched": [
+        "Warm cream/off-white paper background present",
+        "Graphic composition with clean negative space below lanterns",
+        "Disciplined print layout with centered subject arrangement",
+        "Flat decorative linework on table and wooden beams"
+      ],
+      "brand_invariants_missed": [
+        "Keyline contours: outlines are soft and sketchy rather than clean carved sumi ink contours separating forms cleanly",
+        "3-ink palette violated: image uses blue, orange/amber, red, and grey simultaneously \u2014 far exceeding the matte indigo/vermilion/plum-overprint restriction",
+        "Flat planes violated: lantern globes show photorealistic glowing light halos and radial gradients suggesting 3D illumination and CGI-style glow",
+        "Paper texture & ink grain: no visible printmaking grain or woodblock texture; surface is smooth digital illustration",
+        "Anti-pattern present: glowing light effects on lantern bulbs constitute photorealistic lighting simulation explicitly prohibited",
+        "Brass material not rendered \u2014 lanterns appear as dark iron/steel, not brass, partially missing the prompt's material specification"
+      ],
+      "rationale": "The candidate image correctly depicts exactly three hanging lanterns suspended above a dark wooden table, satisfying the core subject count and composition of the prompt. However, the style deviates significantly from KOVA Press brand invariants. The lanterns emit soft glowing halos with gradient lighting \u2014 a clear anti-pattern of photorealistic/CGI illumination. The palette extends well beyond the prescribed matte indigo, vermilion, and plum overprint, introducing blue, amber, and red simultaneously. The rendering lacks the woodblock ink grain and carved sumi contour quality of the references; instead it reads as a smooth digital sketch. The overall aesthetic resembles a contemporary illustrated cartoon rather than a disciplined ukiyo-e-derived printmaking style.",
+      "input_tokens": 5784,
+      "output_tokens": 486,
+      "retries": 0,
+      "estimated_cost_usd": 0.024642,
+      "judge_error": null
+    },
+    {
+      "prompt_id": "eval_11_three_lanterns",
+      "candidate": "self_hosted_lora",
+      "prompt_adherence": 4,
+      "style_consistency": 1,
+      "visual_quality": 4,
+      "brand_invariants_matched": [],
+      "brand_invariants_missed": [
+        "Keyline contours: clear carved sumi ink outlines separating forms cleanly \u2014 image uses photorealistic rendering with no ink contour lines",
+        "3-ink palette & flat planes: matte indigo and vermilion pigment blocks \u2014 image uses full photographic color spectrum with warm browns, glowing ambers, and deep shadows",
+        "Paper texture & ink grain: visible printmaking grain on warm cream paper background \u2014 image has no paper texture; background is photographic dark wood paneling",
+        "Graphic composition: disciplined print layout with clean negative space \u2014 image is a dense interior photography composition with no printmaking spatial discipline",
+        "Anti-patterns absent: no photorealistic skin/lighting, no CGI gloss, no lens blur \u2014 image exhibits all three anti-patterns: photorealistic lighting, CGI gloss on brass surfaces, and lens blur/bokeh in background"
+      ],
+      "rationale": "The candidate image adequately fulfills the subject prompt \u2014 exactly three brass pendant lanterns hang in a row above a dark wooden table \u2014 earning a reasonable prompt adherence score, with minor deduction because the lanterns read more as industrial pendants than traditional 'lanterns.' However, the image catastrophically fails every single KOVA Press brand style invariant. It is a photorealistic CGI interior render featuring volumetric lighting, specular gloss on brass, depth-of-field blur, and a full photographic tonal range. There are no sumi ink keylines, no flat indigo or vermilion color planes, no printmaking grain, no warm cream paper ground, and no disciplined woodblock-style composition. This image is the precise embodiment of every anti-pattern the brand explicitly prohibits.",
+      "input_tokens": 5784,
+      "output_tokens": 444,
+      "retries": 0,
+      "estimated_cost_usd": 0.024012,
+      "judge_error": null
+    },
+    {
+      "prompt_id": "eval_12_cat_on_books",
+      "candidate": "self_hosted_base_prompted",
+      "prompt_adherence": 3,
+      "style_consistency": 2,
+      "visual_quality": 4,
+      "brand_invariants_matched": [
+        "Warm cream/off-white paper background present",
+        "Flat color planes used for books (indigo and vermilion tones approximate brand palette)",
+        "Clean negative space and disciplined graphic composition",
+        "No photorealistic skin or CGI gloss present",
+        "No lens blur or photographic lighting"
+      ],
+      "brand_invariants_missed": [
+        "Keyline contours: outlines are soft and sketchy rather than carved sumi ink quality \u2014 lacks the crisp, woodblock-carved separation of forms",
+        "3-ink palette strictly enforced: yellow/gold eyes and dark green foliage introduce colors outside the indigo/vermilion/plum overprint constraint",
+        "Paper texture and ink grain: minimal printmaking grain visible; surface feels more like digital vector illustration than woodblock print texture",
+        "Plant is not a fern \u2014 it resembles a small tree or shrub with compound leaves, not the frond structure of a fern",
+        "Stack of books is only 4 books and does not read as 'tall' as the prompt specifies",
+        "Plum as natural overprint not evident \u2014 no layered ink overprint effect present anywhere in the image"
+      ],
+      "rationale": "The candidate image captures the core subject elements (black cat, stack of books, potted plant) in a clean, flat graphic style with a cream background, and the indigo/vermilion book colors loosely echo the brand palette. However, it falls short of KOVA Press brand standards in several key ways: the outlines lack the decisive, carved sumi ink quality of the reference woodblock prints, instead appearing as soft digital strokes. The color palette is violated by the introduction of yellow eyes and dark green foliage. The printmaking grain and paper texture that define the brand's tactile identity are largely absent. The plant is not identifiably a fern, and the book stack is modest rather than 'tall.' Overall the image reads as a competent flat illustration but not as a KOVA Press woodblock-style print.",
+      "input_tokens": 5790,
+      "output_tokens": 518,
+      "retries": 0,
+      "estimated_cost_usd": 0.02514,
+      "judge_error": null
+    },
+    {
+      "prompt_id": "eval_12_cat_on_books",
+      "candidate": "self_hosted_lora",
+      "prompt_adherence": 3,
+      "style_consistency": 2,
+      "visual_quality": 3,
+      "brand_invariants_matched": [
+        "Flat planes with no photorealistic lighting or 3D shading",
+        "Limited color palette using dark/indigo-adjacent and vermilion-adjacent tones",
+        "Clean negative space on warm cream background",
+        "Disciplined graphic composition with centered subject arrangement",
+        "No CGI gloss or lens blur present"
+      ],
+      "brand_invariants_missed": [
+        "Keyline contours: sumi ink carved outlines are weak or absent \u2014 forms blend without the crisp woodblock keyline separation characteristic of the brand",
+        "Paper texture and ink grain: no visible printmaking grain or woodblock texture; surface reads as digital vector, not relief print",
+        "3-ink palette discipline: the plant renders as a broad-leaf tropical (not a fern as specified), and the green used falls outside the strict indigo/vermilion/plum overprint palette",
+        "Plum as natural overprint only: the color mixing does not reflect authentic woodblock overprint logic",
+        "The book stack reads as modest in height rather than 'tall,' partially missing the prompt's compositional intent",
+        "The plant is not a fern \u2014 it has large tropical leaves rather than the delicate fronds of a fern, reducing prompt fidelity"
+      ],
+      "rationale": "The candidate image captures the general subject (black cat on books beside a potted plant) and uses a flat, limited-palette graphic style on a cream background, which partially aligns with KOVA Press aesthetics. However, it fails on several critical brand invariants: there is no visible woodblock grain or paper texture \u2014 the image reads as clean digital vector illustration rather than a sumi-ink printmaking aesthetic. The keyline contours lack the carved, deliberate weight of woodblock outlines seen in the references. The plant is a broad-leaf tropical, not a fern, reducing prompt adherence. The color palette, while restrained, does not strictly follow the indigo/vermilion/plum-overprint logic of the brand. The stack of books is not convincingly 'tall.' Overall the image is competent as flat illustration but misses the authentic ukiyo-e printmaking materiality that defines KOVA Press.",
+      "input_tokens": 5790,
+      "output_tokens": 551,
+      "retries": 0,
+      "estimated_cost_usd": 0.025635,
+      "judge_error": null
+    },
+    {
+      "prompt_id": "eval_13_split_horizon",
+      "candidate": "self_hosted_base_prompted",
+      "prompt_adherence": 3,
+      "style_consistency": 3,
+      "visual_quality": 4,
+      "brand_invariants_matched": [
+        "Warm cream/off-white paper background present",
+        "Flat color planes used for biplane (vermilion/red) and submarine (yellow)",
+        "Indigo-toned flat water plane present",
+        "Japanese seal/stamp elements included (red cartouche, vertical text)",
+        "Clean negative space in upper composition",
+        "Both subject elements present: red biplane and yellow submarine"
+      ],
+      "brand_invariants_missed": [
+        "Keyline contours: sumi ink carved outlines are weak or absent \u2014 biplane struts and submarine hull lack the clean bold carved contour separation characteristic of the brand",
+        "3-ink palette discipline violated: orange-red used instead of strict vermilion; yellow submarine introduces a fourth color outside the indigo/vermilion/plum overprint system",
+        "Paper texture and ink grain: no visible printmaking grain or woodblock texture on the cream background or color planes \u2014 surfaces appear digitally smooth",
+        "Flat planes compromised: the water section shows subtle rendering and foam detail suggesting mild 3D shading rather than pure flat ink blocks",
+        "Biplane flying to the LEFT: the biplane appears to face/fly to the RIGHT, not left as specified in the prompt",
+        "Submarine surfacing to the RIGHT: submarine appears centered/left-leaning rather than clearly positioned to the right",
+        "Anti-pattern present: the biplane's mechanical detail (struts, wires, wheels) has a slightly CGI-illustrative quality rather than pure woodblock graphic reduction"
+      ],
+      "rationale": "The candidate image captures the general compositional spirit of the brand \u2014 cream background, flat color blocks, Japanese seal elements, and a two-subject layout \u2014 but falls short on several critical invariants. The biplane's direction contradicts the prompt (facing right, not left), and the spatial positioning of both subjects is ambiguous relative to the prompt's left/right specification. Stylistically, the image leans toward clean digital illustration rather than authentic woodblock printmaking: there is no visible ink grain or paper texture, the outlines lack the carved sumi weight seen in the references, and the water rendering introduces subtle volumetric shading. The color palette drifts from the strict indigo/vermilion/plum system into orange-red and bright yellow. The overall execution is competent and visually appealing but does not fully commit to the brand's printmaking authenticity.",
+      "input_tokens": 5786,
+      "output_tokens": 599,
+      "retries": 0,
+      "estimated_cost_usd": 0.026343,
+      "judge_error": null
+    },
+    {
+      "prompt_id": "eval_13_split_horizon",
+      "candidate": "self_hosted_lora",
+      "prompt_adherence": 3,
+      "style_consistency": 2,
+      "visual_quality": 3,
+      "brand_invariants_matched": [
+        "Warm cream/aged paper background texture is partially present at edges",
+        "Some flat color planes visible in the sky and water areas",
+        "Graphic composition with clear subject separation"
+      ],
+      "brand_invariants_missed": [
+        "Keyline contours: outlines are thin vector-style lines, not carved sumi ink quality \u2014 lacks the woodblock incised weight and character",
+        "3-ink palette violated: image uses teal/cyan sky, yellow, red, white, grey, and dark teal water \u2014 far exceeding the matte indigo/vermilion/plum constraint",
+        "Paper texture & ink grain: minimal printmaking grain; surfaces are smooth and digitally clean, not woodblock ink grain on warm cream stock",
+        "Flat planes violated: the biplane propeller housing, clouds, and submarine show subtle CGI-adjacent volume and highlight rendering, not strictly flat matte pigment blocks",
+        "Anti-pattern present: the propeller cowling and wheel fairings show slight gloss/3D shading inconsistent with brand invariants",
+        "Biplane is flying to the LEFT but appears oriented rightward (nose pointing right), contradicting the prompt direction",
+        "Yellow submarine should be surfacing to the RIGHT but appears centered-left in frame"
+      ],
+      "rationale": "The candidate image captures the correct subject matter (red biplane and yellow submarine) and has a vintage poster aesthetic with some flat areas, but it fails significantly on brand style. The palette extends well beyond the prescribed matte indigo/vermilion/plum triad into teal, cyan, and golden yellow. The rendering lacks authentic woodblock sumi ink keylines and printmaking grain \u2014 it reads as a clean digital retro illustration rather than a KOVA Press ukiyo-e-derived print. Subtle volumetric shading on mechanical parts violates the flat-plane anti-pattern rule. Additionally, the biplane's directional orientation appears to face right rather than left as specified, and the submarine's positioning does not clearly read as 'to the right' relative to the biplane.",
+      "input_tokens": 5786,
+      "output_tokens": 522,
+      "retries": 0,
+      "estimated_cost_usd": 0.025188,
+      "judge_error": null
+    },
+    {
+      "prompt_id": "eval_14_chess_window",
+      "candidate": "self_hosted_base_prompted",
+      "prompt_adherence": 3,
+      "style_consistency": 4,
+      "visual_quality": 4,
+      "brand_invariants_matched": [
+        "Keyline contours: clear carved sumi ink outlines separating forms cleanly",
+        "3-ink palette & flat planes: matte indigo and vermilion pigment blocks present with flat color application",
+        "Paper texture & ink grain: visible printmaking grain and woodblock-style hatching on warm cream background",
+        "Graphic composition: disciplined print layout with clean negative space in arch opening",
+        "Anti-patterns absent: no photorealistic skin/lighting, no CGI gloss, no lens blur"
+      ],
+      "brand_invariants_missed": [
+        "3-ink palette strictness: plum overprint is absent; the palette drifts slightly with mixed indigo-grey tones rather than pure matte indigo blocks",
+        "Flat planes: the chess pieces show slight volumetric modeling/shading inconsistent with fully flat pigment block treatment"
+      ],
+      "rationale": "The candidate image depicts a chessboard with an arched window behind it, rendered in a woodblock print style consistent with KOVA Press brand references. The warm cream background, carved ink outlines, hatched texture on the stone arch and table, and the two-color (vermilion/indigo) flat palette all align well with brand invariants. However, prompt adherence is reduced to 3 because the image shows four chess pieces (a knight, what appears to be a king, a bishop, and a smaller piece) rather than the specified two rooks and one knight \u2014 no rooks are clearly identifiable. Style consistency scores 4 because the woodblock aesthetic is convincingly executed with proper grain and keyline work, though the pieces carry slight volumetric shading that departs from the strict flat-plane requirement. Overall visual quality is strong with clean composition and disciplined negative space in the arch.",
+      "input_tokens": 5789,
+      "output_tokens": 458,
+      "retries": 0,
+      "estimated_cost_usd": 0.024237,
+      "judge_error": null
+    },
+    {
+      "prompt_id": "eval_14_chess_window",
+      "candidate": "self_hosted_lora",
+      "prompt_adherence": 3,
+      "style_consistency": 1,
+      "visual_quality": 3,
+      "brand_invariants_matched": [],
+      "brand_invariants_missed": [
+        "Keyline contours: no carved sumi ink outlines separating forms \u2014 pieces rendered with smooth CGI curves, no hand-drawn contour lines",
+        "3-ink palette & flat planes: no matte indigo or vermilion pigment blocks \u2014 image uses full photorealistic brown tonal range with warm ambient lighting",
+        "Paper texture & ink grain: no visible printmaking grain or warm cream paper background \u2014 image has a smooth digital render surface",
+        "Graphic composition: no disciplined print layout with clean negative space \u2014 composition uses cinematic depth-of-field and dramatic lighting staging",
+        "Anti-patterns absent: image exhibits all listed anti-patterns \u2014 photorealistic lighting on objects, CGI gloss on chess pieces, and heavy lens blur on background"
+      ],
+      "rationale": "The candidate image is a fully photorealistic CGI render of chess pieces on a chessboard in front of an arched window. While it partially addresses the subject prompt (chessboard, arched window, one knight present), the two flanking pieces appear to be kings rather than rooks, reducing prompt fidelity. More critically, the image violates every single KOVA Press brand style invariant: it uses photorealistic 3D shading and volumetric lighting, CGI gloss and subsurface scattering on the wooden pieces, a bokeh lens blur on the background, and a warm brown photographic palette entirely absent of the required matte indigo/vermilion flat-plane printmaking aesthetic. There is no sumi ink keyline work, no paper grain texture, and no flat graphic composition. This image is the antithesis of the ukiyo-e woodblock print style the brand demands.",
+      "input_tokens": 5789,
+      "output_tokens": 443,
+      "retries": 0,
+      "estimated_cost_usd": 0.024012,
+      "judge_error": null
+    },
+    {
+      "prompt_id": "eval_15_tram_bridge",
+      "candidate": "self_hosted_base_prompted",
+      "prompt_adherence": 4,
+      "style_consistency": 2,
+      "visual_quality": 3,
+      "brand_invariants_matched": [
+        "Flat graphic planes with limited color blocking (orange/red streetcar, dark bridge structure)",
+        "Clean negative space in cream/off-white background area",
+        "Disciplined graphic composition with clear subject hierarchy",
+        "No photorealistic skin or CGI gloss on primary subjects"
+      ],
+      "brand_invariants_missed": [
+        "Keyline contours: lacks the carved sumi ink outline quality; lines feel digitally vectorized rather than woodblock-carved",
+        "3-ink palette violated: uses multiple grays, blue-grays, orange gradients, and dark navy simultaneously \u2014 far exceeding the matte indigo/vermilion/plum-overprint constraint",
+        "Paper texture & ink grain: no visible printmaking grain or warm cream paper texture; background is flat digital white-cream with no tactile surface",
+        "Flat planes violated: water shows subtle gradient shading and reflective rendering inconsistent with flat matte pigment blocks",
+        "Background elements (trees, cityscape, rocks) rendered with atmospheric haze/gradient suggesting depth shading rather than flat woodblock planes",
+        "Anti-pattern present: subtle photographic-style atmospheric perspective and tonal gradation in background resembles digital illustration rather than relief printmaking"
+      ],
+      "rationale": "The candidate image successfully captures all three prompt elements \u2014 vintage streetcar, iron truss bridge, and tugboat passing underneath \u2014 earning a solid prompt adherence score. However, the style departs significantly from KOVA Press brand invariants. The execution reads as a modern vector/digital illustration rather than a woodblock-inspired print: the palette extends well beyond the prescribed indigo-vermilion-plum triad into multiple grays and blue-grays, the water and background use gradient shading inconsistent with flat matte pigment planes, and there is no visible paper grain or ink texture characteristic of the brand's printmaking aesthetic. The linework, while clean, lacks the hand-carved sumi quality seen in the references. The overall impression is closer to a contemporary travel poster than a KOVA Press woodblock print.",
+      "input_tokens": 5785,
+      "output_tokens": 520,
+      "retries": 0,
+      "estimated_cost_usd": 0.025155,
+      "judge_error": null
+    },
+    {
+      "prompt_id": "eval_15_tram_bridge",
+      "candidate": "self_hosted_lora",
+      "prompt_adherence": 4,
+      "style_consistency": 3,
+      "visual_quality": 3,
+      "brand_invariants_matched": [
+        "Keyline contours: clear carved sumi ink outlines separating forms cleanly are present throughout the image",
+        "Graphic composition: disciplined print layout with clean negative space in sky and water areas",
+        "Flat planes: forms are rendered with flat color blocking rather than photorealistic 3D shading",
+        "Anti-patterns absent: no photorealistic skin, no CGI gloss, no lens blur present"
+      ],
+      "brand_invariants_missed": [
+        "3-ink palette violated: image uses a broad palette including greens, grays, browns, and blue-greens well beyond the prescribed matte indigo, vermilion, and plum overprint only",
+        "Paper texture & ink grain absent: background is a clean digital gradient cream/white with no visible printmaking grain or warm paper texture characteristic of the brand",
+        "Matte indigo not used as primary ink block: the sky and water use a pale cool blue rather than the deep matte indigo seen in references",
+        "Plum as natural overprint only: the color mixing does not follow the strict 3-ink overprint logic of the brand references",
+        "The tugboat smoke rendering uses a soft white puff suggesting slight CGI softness rather than flat ink plane treatment"
+      ],
+      "rationale": "The candidate image successfully depicts the target subject \u2014 a vintage streetcar on an iron truss bridge with a tugboat passing underneath \u2014 earning a solid prompt adherence score. The woodblock-inspired linework and flat color blocking gesture toward the brand style, and the composition is clean and disciplined. However, the image deviates meaningfully from KOVA Press brand invariants: the palette is far too broad and naturalistic (greens, grays, teal water, gradient sunset) rather than the strict matte indigo and vermilion with plum overprint only. The background lacks the warm cream paper texture and visible ink grain that define the brand's printmaking identity. The overall feel reads more like a generic ukiyo-e pastiche than the specific KOVA Press 3-ink flat-plane aesthetic.",
+      "input_tokens": 5785,
+      "output_tokens": 524,
+      "retries": 0,
+      "estimated_cost_usd": 0.025215,
+      "judge_error": null
+    },
+    {
+      "prompt_id": "eval_16_typewriter",
+      "candidate": "self_hosted_base_prompted",
+      "prompt_adherence": 4,
+      "style_consistency": 3,
+      "visual_quality": 4,
+      "brand_invariants_matched": [
+        "Flat matte color planes present \u2014 indigo/dark teal body and vermilion ground stroke align with the 3-ink palette concept",
+        "Warm cream paper background is clearly present with clean negative space",
+        "Graphic composition is disciplined with centered subject and generous negative space",
+        "Round keycaps are clearly depicted on a vintage mechanical typewriter",
+        "Blank sheet of paper is visible in the typewriter platen"
+      ],
+      "brand_invariants_missed": [
+        "Keyline contours are weak or absent \u2014 forms lack the crisp carved sumi ink outlines that cleanly separate planes; edges are soft and painterly rather than woodblock-incised",
+        "Paper texture and ink grain are largely absent \u2014 the surface reads as smooth digital paint rather than visible printmaking grain on textured stock",
+        "The vermilion ground is rendered as a loose brushstroke/wash rather than a flat matte pigment block, introducing a painterly gesture inconsistent with disciplined woodblock flat planes",
+        "Subtle 3D shading and volumetric rendering appear on the typewriter body (gradient tones, slight gloss on knobs), violating the anti-pattern rule against CGI gloss and photorealistic lighting",
+        "Plum overprint color is absent \u2014 the palette does not demonstrate the natural overprint characteristic of the brand's 3-ink system",
+        "The keycaps render with a slight metallic/gold tone rather than flat matte pigment, introducing a non-brand finish"
+      ],
+      "rationale": "The candidate image successfully depicts a vintage mechanical typewriter with round keycaps and a blank sheet of paper, satisfying the prompt at a high level (minor deduction for the typewriter reading slightly more modern/compact than 'vintage'). The warm cream background and use of dark indigo and vermilion hues gesture toward the brand palette. However, the execution diverges from KOVA Press style invariants in several critical ways: the defining sumi ink keyline outlines are absent, replaced by soft painterly edges; the surface lacks any visible printmaking grain or paper texture; the typewriter body exhibits subtle volumetric shading inconsistent with strict flat planes; and the vermilion appears as a gestural wash rather than a disciplined flat ink block. These gaps collectively reduce style consistency to a middling score despite the compositional promise.",
+      "input_tokens": 5785,
+      "output_tokens": 586,
+      "retries": 0,
+      "estimated_cost_usd": 0.026145,
+      "judge_error": null
+    },
+    {
+      "prompt_id": "eval_16_typewriter",
+      "candidate": "self_hosted_lora",
+      "prompt_adherence": 4,
+      "style_consistency": 1,
+      "visual_quality": 3,
+      "brand_invariants_matched": [],
+      "brand_invariants_missed": [
+        "Keyline contours: no carved sumi ink outlines \u2014 image uses photorealistic rendering with no graphic contour lines",
+        "3-ink palette & flat planes: no matte indigo or vermilion pigment blocks \u2014 image uses full photographic color with metallic greys, greens, and wood tones",
+        "Paper texture & ink grain: no visible printmaking grain or warm cream paper background \u2014 image has a photographic wooden surface",
+        "Graphic composition: no disciplined print layout with clean negative space \u2014 image is a straight overhead product photograph",
+        "Anti-patterns absent: image exhibits photorealistic rendering, CGI-style gloss on metal parts, lens-based depth of field blur, and 3D shading \u2014 all explicitly forbidden anti-patterns"
+      ],
+      "rationale": "The candidate image depicts a vintage mechanical typewriter with round keycaps and a blank sheet of paper, satisfying the subject prompt reasonably well (score 4 \u2014 keycaps are round and paper is present, though the view is top-down rather than a more characterful angle). However, the image is a high-fidelity photorealistic photograph with full 3D shading, specular highlights on chrome parts, lens-based perspective, and a wooden desk background. It shares zero visual DNA with the KOVA Press brand style established by the three ukiyo-e woodblock print references. None of the brand invariants are met: there are no sumi ink keyline contours, no flat indigo/vermilion pigment planes, no printmaking grain on warm cream paper, no disciplined graphic layout, and every anti-pattern (photorealistic skin/lighting equivalent, CGI gloss, lens blur) is present. Style consistency is therefore the minimum possible score.",
+      "input_tokens": 5785,
+      "output_tokens": 457,
+      "retries": 0,
+      "estimated_cost_usd": 0.02421,
+      "judge_error": null
+    },
+    {
+      "prompt_id": "eval_17_monstera",
+      "candidate": "self_hosted_base_prompted",
+      "prompt_adherence": 3,
+      "style_consistency": 4,
+      "visual_quality": 4,
+      "brand_invariants_matched": [
+        "3-ink palette with matte indigo and vermilion flat color blocks on warm cream background",
+        "Flat planes with no photorealistic lighting or 3D CGI shading",
+        "Visible printmaking grain and ink texture on paper-like background",
+        "Disciplined graphic composition with clean negative space",
+        "Keyline contours separating forms with clear outline work",
+        "Absence of photorealistic skin, CGI gloss, or lens blur"
+      ],
+      "brand_invariants_missed": [
+        "Sumi ink carved keyline outlines are somewhat soft/digital rather than truly carved woodblock-quality contours",
+        "Plum as natural overprint is absent; the color mixing feels intentional rather than incidental overprint",
+        "Paper texture and ink grain are present but feel digitally simulated rather than authentic printmaking grain"
+      ],
+      "rationale": "The candidate image depicts a potted plant with perforated monstera-like leaves in an indigo-blue tone against a cream background with vermilion window grid lines \u2014 correctly invoking the brand's 3-ink palette and flat graphic style. However, prompt adherence is partial: the plant has flowers (not characteristic of monstera) and the background reads as a shoji screen or bamboo grid rather than a sunlit glass conservatory, missing the architectural glass structure entirely. Style consistency is strong \u2014 flat color planes, warm cream ground, indigo and vermilion palette, and visible grain texture all align well with the ukiyo-e woodblock print references. The composition is clean and disciplined. Deductions come from the digitally smooth feel of outlines versus the authentic carved sumi keyline quality seen in references, and the conservatory setting being absent from the prompt rendering.",
+      "input_tokens": 5787,
+      "output_tokens": 451,
+      "retries": 0,
+      "estimated_cost_usd": 0.024126,
+      "judge_error": null
+    },
+    {
+      "prompt_id": "eval_17_monstera",
+      "candidate": "self_hosted_lora",
+      "prompt_adherence": 4,
+      "style_consistency": 1,
+      "visual_quality": 3,
+      "brand_invariants_matched": [],
+      "brand_invariants_missed": [
+        "Keyline contours: clear carved sumi ink outlines separating forms cleanly \u2014 image uses photorealistic rendering with no ink contour lines",
+        "3-ink palette & flat planes: matte indigo and vermilion pigment blocks \u2014 image uses full photographic color spectrum with no flat ink planes",
+        "Paper texture & ink grain: visible printmaking grain on warm cream paper background \u2014 image has no paper texture or printmaking grain, uses photographic surface",
+        "Graphic composition: disciplined print layout with clean negative space \u2014 image is a busy photographic composition with depth-of-field blur and cluttered background",
+        "Anti-patterns absent: no photorealistic skin/lighting, no CGI gloss, no lens blur \u2014 image exhibits all three anti-patterns: photorealistic lighting, CGI-like gloss on leaves, and lens blur in background"
+      ],
+      "rationale": "The candidate image adequately depicts the target subject \u2014 a potted monstera with perforated leaves inside a sunlit glass conservatory \u2014 earning a reasonable prompt adherence score. However, it fails every single Brand Style Invariant for KOVA Press. The image is a photorealistic CGI render with naturalistic lighting, specular highlights on leaves, background bokeh/lens blur, and a full photographic color palette. There are no sumi ink keyline contours, no flat matte indigo or vermilion ink planes, no warm cream paper ground, no printmaking grain, and no disciplined graphic layout with negative space. This is precisely the anti-pattern aesthetic the brand explicitly prohibits. Style consistency is rated 1 as the image shares zero visual DNA with the ukiyo-e woodblock print references provided.",
+      "input_tokens": 5787,
+      "output_tokens": 443,
+      "retries": 0,
+      "estimated_cost_usd": 0.024006,
+      "judge_error": null
+    },
+    {
+      "prompt_id": "eval_18_clockwork",
+      "candidate": "self_hosted_base_prompted",
+      "prompt_adherence": 3,
+      "style_consistency": 2,
+      "visual_quality": 3,
+      "brand_invariants_matched": [
+        "Warm cream/off-white background present",
+        "Indigo and vermilion color blocks visible within the watch face",
+        "Clean negative space around the central subject",
+        "Disciplined graphic composition with centered subject"
+      ],
+      "brand_invariants_missed": [
+        "Keyline contours: outlines are sketchy and inconsistent rather than clean carved sumi ink separations; the brass case uses gradient shading not flat keylines",
+        "3-ink palette & flat planes: the brass/gold tones introduce a fourth metallic color with CGI-style dimensional rendering, violating the strict 3-ink matte flat plane rule",
+        "Paper texture & ink grain: no visible printmaking grain or woodblock texture; surface is digitally smooth with no tactile print quality",
+        "Anti-patterns present: the brass case exhibits photorealistic metallic shading, dimensional gloss highlights, and surface texture dots that simulate 3D rendering \u2014 all explicitly forbidden",
+        "Escapement springs are absent; the mechanical detail is oversimplified and does not convincingly show clockwork escapement components as specified in the prompt",
+        "Plum overprint: no natural overprint blending between indigo and vermilion zones; colors are hard-separated without the characteristic overprint plum"
+      ],
+      "rationale": "The candidate image partially addresses the target prompt \u2014 an open pocket watch with visible gears is shown \u2014 but lacks escapement springs and the mechanical complexity implied. The indigo and vermilion color blocks are present, which is a positive alignment with the brand palette, and the cream background and clean negative space echo the brand's compositional discipline. However, the image critically fails on style consistency: the brass case is rendered with photorealistic metallic shading, dimensional highlights, and surface texture that directly violates the anti-pattern rules against CGI gloss and 3D shading. The outlines lack the clean, carved sumi ink quality of the reference woodblock prints. There is no visible printmaking grain or paper texture. The overall aesthetic reads as a digital comic/graphic novel illustration rather than a flat-plane matte woodblock print in the KOVA Press tradition.",
+      "input_tokens": 5784,
+      "output_tokens": 539,
+      "retries": 0,
+      "estimated_cost_usd": 0.025437,
+      "judge_error": null
+    },
+    {
+      "prompt_id": "eval_18_clockwork",
+      "candidate": "self_hosted_lora",
+      "prompt_adherence": 4,
+      "style_consistency": 1,
+      "visual_quality": 4,
+      "brand_invariants_matched": [],
+      "brand_invariants_missed": [
+        "Keyline contours: clear carved sumi ink outlines separating forms cleanly \u2014 image uses photorealistic rendering with no ink-line delineation",
+        "3-ink palette & flat planes: matte indigo and vermilion pigment blocks \u2014 image uses full photographic color spectrum with metallic gold, silver, ruby, and blue jewels; no flat ink planes",
+        "Paper texture & ink grain: visible printmaking grain on warm cream paper background \u2014 image sits on a grey stone surface with no paper or grain texture",
+        "Graphic composition: disciplined print layout with clean negative space \u2014 image uses a tight macro photographic composition with no negative space or print layout discipline",
+        "Anti-patterns absent: no photorealistic skin/lighting, no CGI gloss, no lens blur \u2014 image exhibits all three anti-patterns: photorealistic metallic lighting, CGI gloss on brass surfaces, and prominent lens blur/bokeh in background"
+      ],
+      "rationale": "The candidate image adequately depicts the target subject \u2014 an open pocket watch revealing brass clockwork gears, escapement components, and jeweled bearings \u2014 earning a reasonable prompt adherence score. However, it catastrophically fails every single KOVA Press brand style invariant. The image is a high-fidelity photorealistic macro photograph with shallow depth-of-field bokeh, specular metallic highlights, CGI-quality gloss on brass surfaces, and a full photographic color palette. There are no sumi ink keyline contours, no flat matte indigo or vermilion ink planes, no warm cream paper background with printmaking grain, and no disciplined woodblock-print composition. It embodies precisely the anti-patterns the brand explicitly prohibits. Style consistency is rated 1 as it shares zero visual DNA with the ukiyo-e woodblock print references.",
+      "input_tokens": 5784,
+      "output_tokens": 472,
+      "retries": 0,
+      "estimated_cost_usd": 0.024432,
+      "judge_error": null
+    },
+    {
+      "prompt_id": "eval_19_sailing_rigging",
+      "candidate": "self_hosted_base_prompted",
+      "prompt_adherence": 2,
+      "style_consistency": 3,
+      "visual_quality": 3,
+      "brand_invariants_matched": [
+        "Warm cream paper background is present",
+        "Indigo and vermilion/orange color palette broadly approximated",
+        "Flat ink planes used on hull and water areas",
+        "Keyline contours present on masts, rigging, and hull outlines",
+        "Seal/stamp element present in lower right corner referencing printmaking tradition"
+      ],
+      "brand_invariants_missed": [
+        "Drydock setting absent \u2014 ship is depicted afloat on water, not in drydock as specified by the prompt",
+        "Wooden hull planks not visible or articulated as a subject element",
+        "Paper texture and ink grain largely absent \u2014 background is smooth and clean rather than showing visible printmaking grain",
+        "3-ink palette discipline not strictly observed \u2014 orange-vermilion blends into gradient-like tones on hull rather than flat matte pigment blocks",
+        "Plum overprint absent \u2014 no natural overprint color interaction visible",
+        "Rigging lines rendered with thin pencil-like strokes rather than carved sumi ink weight, lacking the carved woodblock line quality",
+        "Composition lacks disciplined negative space structure seen in references \u2014 ship floats centrally without the graphic tension of the brand references",
+        "Slight CGI/illustrative smoothness on sails and hull rather than authentic printmaking flatness"
+      ],
+      "rationale": "The candidate image depicts a three-masted tall ship with rigging, which partially satisfies the subject prompt, but critically fails the drydock requirement \u2014 the ship is shown sailing on water, not in drydock, and wooden hull planks are not featured. Style-wise, the image gestures toward the ukiyo-e woodblock aesthetic with a cream background, indigo water, and vermilion hull, and includes a seal stamp. However, it falls short of the brand's strict invariants: the ink grain and paper texture are absent, the line work lacks the weight and carved quality of sumi keylines, the color planes show gradient blending rather than true flat matte blocks, and the overall composition lacks the disciplined negative space and graphic tension of the reference prints. The result reads more as a clean digital illustration inspired by the style than a faithful brand-consistent execution.",
+      "input_tokens": 5790,
+      "output_tokens": 557,
+      "retries": 0,
+      "estimated_cost_usd": 0.025725,
+      "judge_error": null
+    },
+    {
+      "prompt_id": "eval_19_sailing_rigging",
+      "candidate": "self_hosted_lora",
+      "prompt_adherence": 4,
+      "style_consistency": 1,
+      "visual_quality": 3,
+      "brand_invariants_matched": [],
+      "brand_invariants_missed": [
+        "Keyline contours: no carved sumi ink outlines \u2014 image uses photorealistic rendering with no graphic line work",
+        "3-ink palette & flat planes: no matte indigo or vermilion pigment blocks \u2014 image uses full photographic color spectrum with naturalistic tones",
+        "Paper texture & ink grain: no printmaking grain or warm cream paper background \u2014 image is rendered on a photographic ground",
+        "Graphic composition: no disciplined print layout or clean negative space \u2014 image is a busy photorealistic scene with industrial background clutter",
+        "Anti-patterns absent: image exhibits photorealistic lighting, CGI-style rendering, lens reflections in puddles, and atmospheric depth blur \u2014 all explicitly prohibited anti-patterns"
+      ],
+      "rationale": "The candidate image depicts a three-masted tall ship in drydock with visible rigging and wooden hull planks, satisfying most of the subject prompt requirements adequately (score 4, minor deduction for lack of clearly visible individual hull planks). However, it fails every single KOVA Press brand style invariant. The image is a photorealistic or near-photographic CGI render: it features naturalistic lighting, volumetric cloud rendering, wet-ground reflections, full-color photography palette, and no trace of sumi ink outlines, flat pigment planes, printmaking grain, or warm cream paper ground. The reference images are clearly ukiyo-e woodblock print style with flat color planes, keyline contours, and limited ink palettes. The candidate image is the diametric opposite of the brand aesthetic, matching zero style invariants.",
+      "input_tokens": 5790,
+      "output_tokens": 422,
+      "retries": 0,
+      "estimated_cost_usd": 0.0237,
+      "judge_error": null
+    },
+    {
+      "prompt_id": "eval_20_circuit_board",
+      "candidate": "self_hosted_base_prompted",
+      "prompt_adherence": 4,
+      "style_consistency": 4,
+      "visual_quality": 4,
+      "brand_invariants_matched": [
+        "Keyline contours: clear carved sumi ink outlines separating circuit traces and chip forms cleanly",
+        "3-ink palette & flat planes: matte indigo and vermilion pigment blocks used as flat color fills without photographic lighting or 3D shading",
+        "Paper texture & ink grain: visible printmaking grain and ink bleed on warm cream/off-white paper background",
+        "Graphic composition: disciplined overhead print layout with radial symmetry and clean negative space",
+        "Anti-patterns absent: no photorealistic rendering, no CGI gloss, no lens blur present"
+      ],
+      "brand_invariants_missed": [
+        "Plum as natural overprint: the candidate uses indigo and vermilion but the plum/purple overprint tone from ink layering is not visibly present",
+        "3-ink palette strictness: a lighter steel-blue secondary tone appears alongside the core indigo, suggesting a fourth color rather than pure overprint variation",
+        "Illegible text artifacts on chip labels undermine the disciplined print layout quality expected of the brand"
+      ],
+      "rationale": "The candidate image successfully translates the circuit board subject into a woodblock-print aesthetic that aligns well with KOVA Press brand invariants. The overhead macro composition is clearly readable, flat indigo and vermilion blocks represent microchips, and dark sumi-style keylines depict copper traces with convincing printmaking character. The warm cream background with visible ink grain matches the paper texture invariant. However, the palette introduces a lighter steel-blue tone that reads as a fourth ink rather than a natural indigo-vermilion overprint producing plum, slightly violating the strict 3-ink rule. Additionally, garbled text on chip labels detracts from the disciplined graphic composition standard. Overall a strong brand-aligned execution with minor palette and typography deviations.",
+      "input_tokens": 5785,
+      "output_tokens": 477,
+      "retries": 0,
+      "estimated_cost_usd": 0.02451,
+      "judge_error": null
+    },
+    {
+      "prompt_id": "eval_20_circuit_board",
+      "candidate": "self_hosted_lora",
+      "prompt_adherence": 3,
+      "style_consistency": 1,
+      "visual_quality": 3,
+      "brand_invariants_matched": [],
+      "brand_invariants_missed": [
+        "Keyline contours: clear carved sumi ink outlines separating forms cleanly \u2014 image uses photorealistic rendering with no hand-carved ink outlines",
+        "3-ink palette & flat planes: matte indigo and vermilion pigment blocks \u2014 image uses full photographic color spectrum with metallic gold, glowing orange bokeh, and CGI-rendered surfaces",
+        "Paper texture & ink grain: visible printmaking grain on warm cream paper background \u2014 image has no paper texture, no ink grain, and no cream background",
+        "Graphic composition: disciplined print layout with clean negative space \u2014 image is a cluttered macro photograph with no compositional restraint",
+        "Anti-patterns absent: no photorealistic skin/lighting, no CGI gloss, no lens blur \u2014 image exhibits all three anti-patterns: photorealistic lighting, CGI gloss on components, and heavy lens blur/bokeh throughout"
+      ],
+      "rationale": "The candidate image is a photorealistic CGI macro photograph of a circuit board. While it partially addresses the subject prompt (circuit board with copper traces and microchips are visible), the overhead angle is not strictly observed \u2014 it is a tilted perspective shot. More critically, the image violates every single KOVA Press brand style invariant: it uses photorealistic 3D rendering with specular gloss, dramatic bokeh blur, glowing orange light points, and a full photographic color palette. There are no sumi ink keyline contours, no flat matte indigo/vermilion planes, no warm cream paper background, no printmaking grain, and no disciplined negative space. This image is the textbook definition of the anti-patterns the brand explicitly prohibits.",
+      "input_tokens": 5785,
+      "output_tokens": 442,
+      "retries": 0,
+      "estimated_cost_usd": 0.023985,
+      "judge_error": null
+    }
+  ],
+  "pairwise_results": [
+    {
+      "prompt_id": "eval_01_lighthouse",
+      "label_a": "self_hosted_base_prompted",
+      "label_b": "self_hosted_lora",
+      "presented_order": [
+        "self_hosted_base_prompted",
+        "self_hosted_lora"
+      ],
+      "is_repeat_reversed": false,
+      "raw_adherence_winner": "image_1",
+      "raw_style_winner": "image_1",
+      "raw_overall_winner": "image_1",
+      "adherence_winner": "self_hosted_base_prompted",
+      "style_winner": "self_hosted_base_prompted",
+      "overall_winner": "self_hosted_base_prompted",
+      "rationale": "Image 1 depicts a striped lighthouse on dark sea cliffs at dusk with vermilion clouds, indigo water, and a warm cream paper background \u2014 hitting all three prompt elements (stripes, basalt cliffs, dusk). It uses flat ink planes, sumi-style keyline contours, visible printmaking grain, and a disciplined 3-ink palette (indigo, vermilion, cream) that closely mirrors the ukiyo-e woodblock references. Image 2 is a photorealistic long-exposure photograph with CGI-quality gloss, lens blur on the water, photographic sky gradients, and 3D volumetric lighting \u2014 violating every KOVA Press style invariant (no photorealistic skin/lighting, no CGI gloss, no lens blur). While Image 2 also shows a striped lighthouse on coastal rocks at dusk, its complete failure on style disqualifies it. Image 1 wins on both prompt adherence and style consistency.",
+      "input_tokens": 7154,
+      "output_tokens": 261,
+      "retries": 0,
+      "estimated_cost_usd": 0.025377,
+      "judge_error": null
+    },
+    {
+      "prompt_id": "eval_02_stone_arch",
+      "label_a": "self_hosted_base_prompted",
+      "label_b": "self_hosted_lora",
+      "presented_order": [
+        "self_hosted_lora",
+        "self_hosted_base_prompted"
+      ],
+      "is_repeat_reversed": false,
+      "raw_adherence_winner": "image_2",
+      "raw_style_winner": "image_2",
+      "raw_overall_winner": "image_2",
+      "adherence_winner": "self_hosted_base_prompted",
+      "style_winner": "self_hosted_base_prompted",
+      "overall_winner": "self_hosted_base_prompted",
+      "rationale": "Prompt adherence: Both images show a stone aqueduct spanning a canyon valley with clouds, but Image 2 renders the subject as a clean graphic composition with clearly defined arches, canyon walls, a river below, and cumulus cloud forms \u2014 all legible and compositionally disciplined. Image 1 is a photorealistic CGI render with atmospheric haze, lens-depth cues, and photographic lighting, which directly violates the brand's anti-patterns. Style consistency: Image 2 closely mirrors the ukiyo-e woodblock print aesthetic of the references \u2014 flat color planes in indigo/teal and vermilion-orange, sumi ink keyline contours separating forms, warm cream paper background, visible grain texture, and clean negative space in the sky. The vermilion sun disc echoes the brand's flat pigment block approach. Image 1 has photorealistic skin-tone lighting on stone, CGI gloss, lens blur in the background mountains, and no printmaking grain \u2014 all explicit anti-patterns for KOVA Press. Image 2's palette (indigo, vermilion/orange, cream) and flat-plane treatment align strongly with the reference prints, making it the clear winner on both dimensions.",
+      "input_tokens": 7152,
+      "output_tokens": 311,
+      "retries": 0,
+      "estimated_cost_usd": 0.026121,
+      "judge_error": null
+    },
+    {
+      "prompt_id": "eval_03_cactus_desert",
+      "label_a": "self_hosted_base_prompted",
+      "label_b": "self_hosted_lora",
+      "presented_order": [
+        "self_hosted_base_prompted",
+        "self_hosted_lora"
+      ],
+      "is_repeat_reversed": false,
+      "raw_adherence_winner": "image_1",
+      "raw_style_winner": "image_1",
+      "raw_overall_winner": "image_1",
+      "adherence_winner": "self_hosted_base_prompted",
+      "style_winner": "self_hosted_base_prompted",
+      "overall_winner": "self_hosted_base_prompted",
+      "rationale": "Image 1 depicts tall saguaro cacti before layered desert mesas at sunrise with a bold circular sun, closely matching the prompt's key elements: tall saguaros, layered mesa forms, and sunrise light. Image 2 also shows saguaros at sunrise but lacks distinct layered mesa forms (showing only distant mountains with atmospheric haze) and critically fails all brand style invariants \u2014 it is a photorealistic photograph with lens-rendered lighting gradients, depth-of-field blur, photographic skin tones on vegetation, and CGI-style atmospheric glow, violating every anti-pattern listed. Image 1, by contrast, uses flat indigo and vermilion/orange pigment blocks, clear sumi-ink keyline contours separating the cacti and mesa layers, visible printmaking grain on a warm cream paper background, disciplined negative space, and a strictly limited palette consistent with the KOVA Press woodblock print aesthetic seen in all three references. The layered mesa bands in Image 1 directly echo the flat-plane mountain stratification in Reference 1. Image 1 has minor deviations (the gradient sky introduces more color bands than a strict 3-ink palette would allow), but it overwhelmingly outperforms Image 2 on every style criterion.",
+      "input_tokens": 7153,
+      "output_tokens": 324,
+      "retries": 0,
+      "estimated_cost_usd": 0.026319,
+      "judge_error": null
+    },
+    {
+      "prompt_id": "eval_04_windmill",
+      "label_a": "self_hosted_base_prompted",
+      "label_b": "self_hosted_lora",
+      "presented_order": [
+        "self_hosted_lora",
+        "self_hosted_base_prompted"
+      ],
+      "is_repeat_reversed": false,
+      "raw_adherence_winner": "image_2",
+      "raw_style_winner": "image_2",
+      "raw_overall_winner": "image_2",
+      "adherence_winner": "self_hosted_base_prompted",
+      "style_winner": "self_hosted_base_prompted",
+      "overall_winner": "self_hosted_base_prompted",
+      "rationale": "Prompt adherence: Both images show a windmill above tulip fields, but Image 2 more clearly renders terraced/undulating rows of tulips sweeping up toward the windmill, better capturing the 'terraced' quality. Image 1 is a near-photographic scene with flat rows and no terracing. Style consistency: Image 2 strongly aligns with KOVA Press brand invariants \u2014 it uses a restricted indigo/vermilion flat-plane palette on a warm cream background, features carved sumi-ink keyline contours separating the windmill, tulip rows, tree silhouettes, and mountain planes cleanly, and exhibits visible printmaking grain consistent with the ukiyo-e woodblock references. Image 1 is essentially a photorealistic or near-photographic rendering with CGI-style volumetric clouds, photographic depth-of-field suggestion, naturalistic lighting on the tulips, and a full-color palette far exceeding the 3-ink constraint \u2014 violating multiple anti-patterns (photorealistic skin/lighting equivalent, no flat planes, no ink grain). Image 2's flat indigo mountain silhouettes, vermilion tulip blocks, clean negative cream sky, and graphic composition directly echo the reference prints' discipline.",
+      "input_tokens": 7149,
+      "output_tokens": 320,
+      "retries": 0,
+      "estimated_cost_usd": 0.026247,
+      "judge_error": null
+    },
+    {
+      "prompt_id": "eval_05_observatory",
+      "label_a": "self_hosted_base_prompted",
+      "label_b": "self_hosted_lora",
+      "presented_order": [
+        "self_hosted_lora",
+        "self_hosted_base_prompted"
+      ],
+      "is_repeat_reversed": false,
+      "raw_adherence_winner": "image_2",
+      "raw_style_winner": "image_2",
+      "raw_overall_winner": "image_2",
+      "adherence_winner": "self_hosted_base_prompted",
+      "style_winner": "self_hosted_base_prompted",
+      "overall_winner": "self_hosted_base_prompted",
+      "rationale": "Prompt adherence: Image 2 clearly depicts a domed astronomical observatory atop a rocky ridge with a crescent moon (rendered as a vermilion crescent/partial disc), matching all three prompt elements. Image 1 shows a domed structure on rocks with a moon, but the moon is a nearly-full photorealistic sphere rather than a crescent, and the overall scene reads more as a chapel than an observatory. Style consistency: Image 1 is a photorealistic CGI render with lens-accurate atmospheric perspective, photographic lighting gradients, 3D shading, and depth-of-field blur \u2014 violating every KOVA Press anti-pattern (no CGI gloss, no photorealistic lighting, no lens blur). Image 2 employs flat indigo and vermilion pigment blocks on a warm cream paper ground, visible printmaking grain, sumi-ink keyline contours separating the rocky forms and building cleanly, disciplined negative space in the sky, and matte flat planes throughout \u2014 closely matching the woodblock ukiyo-e aesthetic of all three reference prints. The crescent moon in Image 2 doubles as the vermilion accent element consistent with the 3-ink palette. Image 2 wins decisively on both criteria.",
+      "input_tokens": 7152,
+      "output_tokens": 320,
+      "retries": 0,
+      "estimated_cost_usd": 0.026256,
+      "judge_error": null
+    },
+    {
+      "prompt_id": "eval_06_espresso",
+      "label_a": "self_hosted_base_prompted",
+      "label_b": "self_hosted_lora",
+      "presented_order": [
+        "self_hosted_base_prompted",
+        "self_hosted_lora"
+      ],
+      "is_repeat_reversed": false,
+      "raw_adherence_winner": "image_1",
+      "raw_style_winner": "image_1",
+      "raw_overall_winner": "image_1",
+      "adherence_winner": "self_hosted_base_prompted",
+      "style_winner": "self_hosted_base_prompted",
+      "overall_winner": "self_hosted_base_prompted",
+      "rationale": "Image 1 depicts a lever espresso machine and ceramic cup on a cafe counter shelf, matching the prompt well, rendered in flat indigo and vermilion pigment blocks on warm cream paper with visible ink grain, sumi-style keyline contours, and disciplined negative space \u2014 closely aligned with the KOVA Press woodblock print aesthetic seen in the references. Image 2 is a photorealistic CGI render with lens blur, specular chrome highlights, photographic lighting, and bokeh background \u2014 violating every brand anti-pattern (photorealistic skin/lighting, CGI gloss, lens blur). While Image 2 shows a more technically accurate stainless lever machine, it fails entirely on style consistency. Image 1 wins on both prompt adherence (adequate subject representation) and style fidelity.",
+      "input_tokens": 7153,
+      "output_tokens": 219,
+      "retries": 0,
+      "estimated_cost_usd": 0.024744,
+      "judge_error": null
+    },
+    {
+      "prompt_id": "eval_07_server_rack",
+      "label_a": "self_hosted_base_prompted",
+      "label_b": "self_hosted_lora",
+      "presented_order": [
+        "self_hosted_base_prompted",
+        "self_hosted_lora"
+      ],
+      "is_repeat_reversed": false,
+      "raw_adherence_winner": "image_1",
+      "raw_style_winner": "image_1",
+      "raw_overall_winner": "image_1",
+      "adherence_winner": "self_hosted_base_prompted",
+      "style_winner": "self_hosted_base_prompted",
+      "overall_winner": "self_hosted_base_prompted",
+      "rationale": "Prompt adherence: Image 1 clearly depicts an isometric server rack with visible stacked units, indicator lights (orange/red dots), and cables \u2014 all key prompt elements. Image 2 shows a server rack with lights and cables but introduces extraneous elements (remote control, unrelated peripherals) and the rack itself is less clearly a standard data-center rack format. Both capture the core subject, but Image 1 is more faithful. Style consistency: Image 1 strongly aligns with KOVA Press brand invariants \u2014 it uses a warm cream paper background, flat matte indigo and vermilion/red color blocks, visible ink grain/texture, clean keyline contours separating forms, and disciplined negative space with no photorealistic lighting or CGI gloss. The paint-splash ground treatment echoes printmaking texture. Image 2 is a clear anti-pattern violation: it features CGI gloss, photorealistic 3D shading, neon blue ambient lighting, lens-style glow effects, and a dark gradient background \u2014 all explicitly prohibited by the brand style guide. Image 2 has none of the required flat planes, sumi ink outlines, paper texture, or 3-ink palette discipline.",
+      "input_tokens": 7152,
+      "output_tokens": 310,
+      "retries": 0,
+      "estimated_cost_usd": 0.026106,
+      "judge_error": null
+    },
+    {
+      "prompt_id": "eval_08_turntable",
+      "label_a": "self_hosted_base_prompted",
+      "label_b": "self_hosted_lora",
+      "presented_order": [
+        "self_hosted_base_prompted",
+        "self_hosted_lora"
+      ],
+      "is_repeat_reversed": false,
+      "raw_adherence_winner": "image_1",
+      "raw_style_winner": "image_1",
+      "raw_overall_winner": "image_1",
+      "adherence_winner": "self_hosted_base_prompted",
+      "style_winner": "self_hosted_base_prompted",
+      "overall_winner": "self_hosted_base_prompted",
+      "rationale": "Image 1 depicts a direct-drive turntable beside stacked record sleeves with clear prompt adherence, while Image 2 shows a photorealistic CGI-rendered scene with lens blur, photographic lighting, 3D gloss, and a houseplant \u2014 all explicit anti-patterns for KOVA Press. Image 1 employs flat indigo and vermilion pigment blocks, sumi-ink keyline contours separating forms cleanly, visible printmaking grain on a warm cream background, and disciplined negative space \u2014 closely matching the ukiyo-e woodblock aesthetic of the references. Image 2 violates every brand style invariant: photorealistic skin-toned lighting, CGI gloss on surfaces, depth-of-field blur, and more than three colors including naturalistic wood grain and green foliage. Image 1's slight use of perspective shading is minor compared to Image 2's wholesale departure from the brand's flat-plane, limited-palette printmaking identity.",
+      "input_tokens": 7153,
+      "output_tokens": 263,
+      "retries": 0,
+      "estimated_cost_usd": 0.025404,
+      "judge_error": null
+    },
+    {
+      "prompt_id": "eval_09_cargo_bike",
+      "label_a": "self_hosted_base_prompted",
+      "label_b": "self_hosted_lora",
+      "presented_order": [
+        "self_hosted_lora",
+        "self_hosted_base_prompted"
+      ],
+      "is_repeat_reversed": false,
+      "raw_adherence_winner": "image_2",
+      "raw_style_winner": "image_2",
+      "raw_overall_winner": "image_2",
+      "adherence_winner": "self_hosted_base_prompted",
+      "style_winner": "self_hosted_base_prompted",
+      "overall_winner": "self_hosted_base_prompted",
+      "rationale": "Prompt adherence: Both images show an electric cargo bicycle beside a brick bakery, but Image 2 more clearly depicts a dedicated cargo e-bike (with a rear cargo box) parked at a corner brick bakery with a striped awning, matching all prompt elements cleanly. Image 1 shows a photorealistic scene with a standard e-bike plus a separate planter box that reads ambiguously as the 'cargo' element, and the corner bakery aspect is less distinct. Style consistency: Image 2 far better approximates the KOVA Press brand invariants \u2014 it uses a limited flat-color palette dominated by indigo/slate blue and vermilion/red tones against a warm cream background, employs clean graphic outlines separating forms, and presents a disciplined flat-plane composition with visible paper-texture grain at the edges. It avoids photorealistic lighting, CGI gloss, and lens blur. Image 1 is a fully photorealistic photograph with 3D depth-of-field blur, warm tungsten lighting, specular reflections on glass, and photographic skin/material rendering \u2014 violating every KOVA Press anti-pattern listed. Image 2's remaining weaknesses (slight photographic texture in the brick, mild gradient shading on the door) are minor compared to Image 1's wholesale departure from the printmaking aesthetic.",
+      "input_tokens": 7150,
+      "output_tokens": 340,
+      "retries": 0,
+      "estimated_cost_usd": 0.02655,
+      "judge_error": null
+    },
+    {
+      "prompt_id": "eval_10_robotic_arm",
+      "label_a": "self_hosted_base_prompted",
+      "label_b": "self_hosted_lora",
+      "presented_order": [
+        "self_hosted_base_prompted",
+        "self_hosted_lora"
+      ],
+      "is_repeat_reversed": false,
+      "raw_adherence_winner": "tie",
+      "raw_style_winner": "image_1",
+      "raw_overall_winner": "image_1",
+      "adherence_winner": "tie",
+      "style_winner": "self_hosted_base_prompted",
+      "overall_winner": "self_hosted_base_prompted",
+      "rationale": "Both images depict a yellow articulated robotic assembly arm in a workshop setting, satisfying the prompt equally well. However, Image 1 strongly aligns with KOVA Press brand style: it uses flat matte color blocks (amber/yellow, vermilion red, slate blue), visible ink grain and paper texture on a warm cream background, clean sumi-ink keyline contours separating forms, disciplined graphic composition with deliberate negative space, and no photorealistic lighting or CGI gloss. Image 2 is a photorealistic photograph with lens blur (bokeh background), specular gloss on the robot's surface, 3D lighting, and depth-of-field effects \u2014 violating nearly every brand anti-pattern listed. Image 1 is the clear style winner and therefore the overall winner.",
+      "input_tokens": 7150,
+      "output_tokens": 217,
+      "retries": 0,
+      "estimated_cost_usd": 0.024705,
+      "judge_error": null
+    },
+    {
+      "prompt_id": "eval_11_three_lanterns",
+      "label_a": "self_hosted_base_prompted",
+      "label_b": "self_hosted_lora",
+      "presented_order": [
+        "self_hosted_base_prompted",
+        "self_hosted_lora"
+      ],
+      "is_repeat_reversed": false,
+      "raw_adherence_winner": "image_2",
+      "raw_style_winner": "image_1",
+      "raw_overall_winner": "image_1",
+      "adherence_winner": "self_hosted_lora",
+      "style_winner": "self_hosted_base_prompted",
+      "overall_winner": "self_hosted_base_prompted",
+      "rationale": "Prompt adherence: Image 2 shows exactly three brass lanterns in a row above a dark wooden table with high fidelity \u2014 the lanterns are clearly brass-toned, the table is dark wood, and the count is precisely three. Image 1 shows three lanterns above a dark table but they read as iron/steel oil lanterns rather than brass, and the table is more medium-toned than dark. However, Image 2's prompt match on 'brass' and 'dark wooden table' is stronger. Style consistency: Image 1 clearly aligns with the KOVA Press brand \u2014 it uses flat ink-like planes, sumi-style outlines, warm cream paper background, visible grain texture, and a disciplined graphic composition reminiscent of the ukiyo-e references. The palette uses indigo-adjacent darks and vermilion-adjacent warm tones. Image 2 is a photorealistic CGI render with 3D shading, lens blur, photographic lighting, and glossy metallic surfaces \u2014 directly violating every anti-pattern listed (photorealistic lighting, CGI gloss, lens blur). Overall: Despite Image 2's stronger prompt adherence on 'brass,' Image 1's style alignment with the brand is far superior and the prompt violations (non-brass material, slightly lighter table) are minor compared to Image 2's complete failure on all style invariants. Image 1 is the overall winner.",
+      "input_tokens": 7153,
+      "output_tokens": 359,
+      "retries": 0,
+      "estimated_cost_usd": 0.026844,
+      "judge_error": null
+    },
+    {
+      "prompt_id": "eval_12_cat_on_books",
+      "label_a": "self_hosted_base_prompted",
+      "label_b": "self_hosted_lora",
+      "presented_order": [
+        "self_hosted_base_prompted",
+        "self_hosted_lora"
+      ],
+      "is_repeat_reversed": false,
+      "raw_adherence_winner": "image_1",
+      "raw_style_winner": "image_1",
+      "raw_overall_winner": "image_1",
+      "adherence_winner": "self_hosted_base_prompted",
+      "style_winner": "self_hosted_base_prompted",
+      "overall_winner": "self_hosted_base_prompted",
+      "rationale": "Prompt adherence: Image 1 more faithfully renders a 'tall stack' of hardcover books (4\u20135 clearly stacked volumes with visible spines and pages) and a potted fern with delicate pinnate fronds, closely matching the fern description. Image 2 shows only 3\u20134 books (a shorter stack) and a broad-leafed tropical plant (resembling a rubber plant or peace lily), not a fern, making it a weaker prompt match. Style consistency: Image 1 better aligns with KOVA Press brand invariants \u2014 it uses a strict indigo/vermilion two-color flat palette on warm cream, clean sumi-ink keyline contours separating the cat, books, and plant as distinct flat planes, visible printmaking grain texture, and disciplined negative space with no photorealistic shading or CGI gloss. Image 2 introduces subtle gradient shading on the cat's body, gold vein lines on the leaves suggesting a more decorative/illustrative style, garbled text on book spines (breaking graphic discipline), and the plant form departs from the flat-plane printmaking aesthetic. Both avoid photorealism, but Image 1 more cleanly executes the woodblock-print flat-ink aesthetic of the references.",
+      "input_tokens": 7159,
+      "output_tokens": 326,
+      "retries": 0,
+      "estimated_cost_usd": 0.026367,
+      "judge_error": null
+    },
+    {
+      "prompt_id": "eval_13_split_horizon",
+      "label_a": "self_hosted_base_prompted",
+      "label_b": "self_hosted_lora",
+      "presented_order": [
+        "self_hosted_lora",
+        "self_hosted_base_prompted"
+      ],
+      "is_repeat_reversed": false,
+      "raw_adherence_winner": "image_2",
+      "raw_style_winner": "image_2",
+      "raw_overall_winner": "image_2",
+      "adherence_winner": "self_hosted_base_prompted",
+      "style_winner": "self_hosted_base_prompted",
+      "overall_winner": "self_hosted_base_prompted",
+      "rationale": "Image 2 correctly shows the biplane flying left and the yellow submarine surfacing to the right, satisfying both directional requirements of the prompt. Image 1 has the biplane oriented rightward, failing the left-flight requirement. On style, Image 2 closely matches the KOVA Press brand invariants: warm cream paper ground, flat indigo water and vermilion/red color blocks, visible printmaking ink grain, clean sumi-ink keyline contours, disciplined negative space, and authentic Japanese seal stamps echoing the reference woodblock prints. Image 1 uses a teal sky background with gradient clouds, CGI-gloss on the propeller, 3D shading on the biplane body, and lacks paper texture \u2014 all anti-patterns explicitly excluded by the brand guidelines.",
+      "input_tokens": 7155,
+      "output_tokens": 601,
+      "retries": 0,
+      "estimated_cost_usd": 0.03048,
+      "judge_error": null
+    },
+    {
+      "prompt_id": "eval_14_chess_window",
+      "label_a": "self_hosted_base_prompted",
+      "label_b": "self_hosted_lora",
+      "presented_order": [
+        "self_hosted_base_prompted",
+        "self_hosted_lora"
+      ],
+      "is_repeat_reversed": false,
+      "raw_adherence_winner": "image_1",
+      "raw_style_winner": "image_1",
+      "raw_overall_winner": "image_1",
+      "adherence_winner": "self_hosted_base_prompted",
+      "style_winner": "self_hosted_base_prompted",
+      "overall_winner": "self_hosted_base_prompted",
+      "rationale": "Prompt adherence: Image 1 shows a wooden chessboard with an arched window behind it and chess pieces including a knight; however it shows kings/bishops rather than two rooks specifically. Image 2 shows two kings and a knight (also not rooks), but the arched window is present in the background. Both fail on 'two rooks' specifically, but Image 1 more clearly presents the chessboard as a featured wooden object in front of a clean arched window, matching the compositional intent better. Image 2's pieces are also not rooks. Slight edge to Image 1 on overall scene composition matching the prompt. Style: Image 1 strongly matches the KOVA Press brand invariants \u2014 it uses flat indigo and vermilion ink blocks, clear sumi-ink keyline contours separating forms, visible woodblock grain texture on a warm cream background, disciplined negative space, and a graphic print layout. Image 2 is a photorealistic CGI render with 3D shading, lens blur bokeh, photorealistic lighting, and glossy surfaces \u2014 directly violating every brand anti-pattern listed. Image 1 is the clear winner on both dimensions.",
+      "input_tokens": 7158,
+      "output_tokens": 305,
+      "retries": 0,
+      "estimated_cost_usd": 0.026049,
+      "judge_error": null
+    },
+    {
+      "prompt_id": "eval_15_tram_bridge",
+      "label_a": "self_hosted_base_prompted",
+      "label_b": "self_hosted_lora",
+      "presented_order": [
+        "self_hosted_lora",
+        "self_hosted_base_prompted"
+      ],
+      "is_repeat_reversed": false,
+      "raw_adherence_winner": "image_1",
+      "raw_style_winner": "image_1",
+      "raw_overall_winner": "image_1",
+      "adherence_winner": "self_hosted_lora",
+      "style_winner": "self_hosted_lora",
+      "overall_winner": "self_hosted_lora",
+      "rationale": "Prompt adherence: Both images depict a vintage streetcar on an iron truss bridge with a tugboat passing underneath, satisfying the core subject. Image 1 more clearly shows a single tugboat passing beneath the arch with steam rising, matching 'tugboat passes underneath' more precisely. Image 2 shows two boats and the bridge reads more as an arch bridge than a truss, slightly weakening adherence. Style consistency: Image 1 aligns more closely with the KOVA Press brand invariants \u2014 it uses a warm cream paper background with visible printmaking grain, flat indigo and vermilion/orange pigment blocks, clear sumi-ink keyline contours separating forms cleanly, and a disciplined ukiyo-e woodblock aesthetic consistent with the references. The sky gradient and foliage treatment echo the Hiroshige/Hokusai references directly. Image 2 leans toward a modern vector/screen-print aesthetic with CGI-adjacent smooth gradients, photorealistic water reflections, atmospheric haze suggesting lens blur or 3D depth rendering, and a palette that drifts toward cool grays rather than the specified matte indigo and vermilion. Image 2 also lacks visible paper texture and ink grain, violating key brand invariants. Image 1 better honors the flat-plane, carved-outline, warm-paper printmaking language of the brand.",
+      "input_tokens": 7154,
+      "output_tokens": 348,
+      "retries": 0,
+      "estimated_cost_usd": 0.026682,
+      "judge_error": null
+    },
+    {
+      "prompt_id": "eval_16_typewriter",
+      "label_a": "self_hosted_base_prompted",
+      "label_b": "self_hosted_lora",
+      "presented_order": [
+        "self_hosted_base_prompted",
+        "self_hosted_lora"
+      ],
+      "is_repeat_reversed": false,
+      "raw_adherence_winner": "image_2",
+      "raw_style_winner": "image_1",
+      "raw_overall_winner": "image_1",
+      "adherence_winner": "self_hosted_lora",
+      "style_winner": "self_hosted_base_prompted",
+      "overall_winner": "self_hosted_base_prompted",
+      "rationale": "Prompt adherence: Image 2 shows a vintage mechanical typewriter with clearly round keycaps and a blank sheet of paper more faithfully \u2014 the round keycaps are prominent and the blank paper is clearly visible. Image 1 also shows the typewriter and paper but the keycaps appear more cylindrical/coin-shaped and the body reads as a more modern portable rather than a classic vintage machine. However, Image 2 is a photorealistic photograph with lens blur, photographic lighting, CGI-style gloss on metal parts, and a wooden surface background \u2014 it violates nearly every KOVA Press style invariant. Image 1, by contrast, uses flat matte indigo/teal body color, a vermilion ink-wash ground plane, cream paper background, visible printmaking grain, clean sumi-ink keyline contours separating forms, and a disciplined flat-plane composition with generous negative space \u2014 all closely matching the ukiyo-e woodblock print aesthetic of the references. Image 1 has no photorealistic skin/lighting, no CGI gloss, and no lens blur. The style alignment of Image 1 is strong enough to outweigh its slightly weaker prompt literalism, making it the overall winner.",
+      "input_tokens": 7154,
+      "output_tokens": 314,
+      "retries": 0,
+      "estimated_cost_usd": 0.026172,
+      "judge_error": null
+    },
+    {
+      "prompt_id": "eval_17_monstera",
+      "label_a": "self_hosted_base_prompted",
+      "label_b": "self_hosted_lora",
+      "presented_order": [
+        "self_hosted_lora",
+        "self_hosted_base_prompted"
+      ],
+      "is_repeat_reversed": false,
+      "raw_adherence_winner": "image_1",
+      "raw_style_winner": "image_2",
+      "raw_overall_winner": "image_2",
+      "adherence_winner": "self_hosted_lora",
+      "style_winner": "self_hosted_base_prompted",
+      "overall_winner": "self_hosted_base_prompted",
+      "rationale": "Prompt adherence: Image 1 depicts a photorealistic monstera in a terracotta pot inside a glass conservatory with sunlight \u2014 hitting all subject elements (perforated leaves, pot, glass conservatory, sunlit). Image 2 shows a stylized potted plant with perforated leaves against a grid background suggesting windows/conservatory structure, but adds non-prompted red flowers and lacks a clearly glass conservatory environment, making it slightly less literal. Image 1 wins on prompt adherence. Style consistency: Image 1 is a photorealistic CGI render with lens blur, photographic lighting, 3D shading, and gloss \u2014 violating every KOVA Press anti-pattern (no flat planes, no sumi ink outlines, no 3-ink palette, no paper grain, no printmaking aesthetic). Image 2 uses flat indigo and vermilion color blocks on a warm cream background, visible ink grain texture, clean keyline contours separating forms, disciplined negative space, and a matte printmaking quality that closely mirrors the ukiyo-e woodblock references. Image 2 wins decisively on style. Overall: Despite Image 1's stronger literal prompt adherence, Image 2's near-perfect brand style execution \u2014 flat planes, 3-ink palette, paper grain, carved outlines \u2014 far outweighs Image 1's complete style failure, making Image 2 the overall winner for KOVA Press.",
+      "input_tokens": 7156,
+      "output_tokens": 361,
+      "retries": 0,
+      "estimated_cost_usd": 0.026883,
+      "judge_error": null
+    },
+    {
+      "prompt_id": "eval_18_clockwork",
+      "label_a": "self_hosted_base_prompted",
+      "label_b": "self_hosted_lora",
+      "presented_order": [
+        "self_hosted_lora",
+        "self_hosted_base_prompted"
+      ],
+      "is_repeat_reversed": false,
+      "raw_adherence_winner": "image_2",
+      "raw_style_winner": "image_2",
+      "raw_overall_winner": "image_2",
+      "adherence_winner": "self_hosted_base_prompted",
+      "style_winner": "self_hosted_base_prompted",
+      "overall_winner": "self_hosted_base_prompted",
+      "rationale": "Prompt adherence: Image 1 shows a photorealistic macro photograph of an open pocket watch with brass clockwork gears and escapement \u2014 the subject is correct but rendered as a CGI/photographic image with lens blur, specular highlights, and depth-of-field bokeh, all of which are explicit anti-patterns for KOVA Press. Image 2 depicts an open pocket watch with visible gears on a cream background, matching the prompt's core elements (open case, exposed gears, brass tones) more faithfully in a graphic illustration style. Style consistency: Image 1 violates every brand invariant \u2014 photorealistic skin-like metallic lighting, CGI gloss, lens blur, no flat planes, no sumi ink outlines, no paper grain, no limited palette. Image 2 uses a warm cream paper background, applies flat indigo-blue and vermilion/orange pigment blocks that closely mirror the brand's 3-ink palette, has visible ink grain texture, employs clear keyline contours separating the gear forms, and maintains clean negative space in a disciplined print-layout composition. While Image 2's outlines lean slightly toward a comic/engraving style rather than pure sumi woodblock, it is vastly closer to the KOVA Press reference aesthetic than Image 1's photographic rendering. Image 2 wins on both dimensions.",
+      "input_tokens": 7153,
+      "output_tokens": 344,
+      "retries": 0,
+      "estimated_cost_usd": 0.026619,
+      "judge_error": null
+    },
+    {
+      "prompt_id": "eval_19_sailing_rigging",
+      "label_a": "self_hosted_base_prompted",
+      "label_b": "self_hosted_lora",
+      "presented_order": [
+        "self_hosted_lora",
+        "self_hosted_base_prompted"
+      ],
+      "is_repeat_reversed": false,
+      "raw_adherence_winner": "image_1",
+      "raw_style_winner": "image_2",
+      "raw_overall_winner": "image_2",
+      "adherence_winner": "self_hosted_lora",
+      "style_winner": "self_hosted_base_prompted",
+      "overall_winner": "self_hosted_base_prompted",
+      "rationale": "Prompt adherence: Image 1 shows a photorealistic tall ship in drydock with visible rigging and wooden hull planks \u2014 it matches the subject description more literally (drydock setting, hull planks clearly visible, three masts, rigging). Image 2 shows a tall ship afloat on water, not in drydock, and hull planks are not distinctly rendered, making it slightly weaker on the drydock/plank specifics. However, Image 2 still shows three masts and rigging clearly. Style consistency: Image 2 decisively wins \u2014 it uses flat indigo and vermilion/orange pigment blocks, sumi-ink keyline contours separating forms cleanly, warm cream paper background, disciplined negative space, and a graphic printmaking aesthetic directly aligned with the ukiyo-e woodblock references. Image 1 is a photorealistic photograph with CGI-quality lighting, lens rendering, photographic depth of field, and no printmaking qualities whatsoever \u2014 it violates every brand style invariant (photorealistic skin/lighting, CGI gloss, lens blur, no flat planes, no ink grain). Overall: Despite Image 1's stronger drydock adherence, Image 2's near-complete style alignment with KOVA Press brand invariants far outweighs the partial subject deviation, making Image 2 the overall winner.",
+      "input_tokens": 7159,
+      "output_tokens": 349,
+      "retries": 0,
+      "estimated_cost_usd": 0.026712,
+      "judge_error": null
+    },
+    {
+      "prompt_id": "eval_20_circuit_board",
+      "label_a": "self_hosted_base_prompted",
+      "label_b": "self_hosted_lora",
+      "presented_order": [
+        "self_hosted_lora",
+        "self_hosted_base_prompted"
+      ],
+      "is_repeat_reversed": false,
+      "raw_adherence_winner": "image_2",
+      "raw_style_winner": "image_2",
+      "raw_overall_winner": "image_2",
+      "adherence_winner": "self_hosted_base_prompted",
+      "style_winner": "self_hosted_base_prompted",
+      "overall_winner": "self_hosted_base_prompted",
+      "rationale": "Prompt adherence: Both images depict a circuit board with copper traces and microchips from an overhead macro perspective. Image 1 uses a tilted angle with lens blur (bokeh) rather than a true flat overhead view, while Image 2 presents a disciplined, symmetrical top-down layout with clearly readable chip forms and trace networks \u2014 better matching 'macro overhead view.' Image 2 wins on adherence. Style consistency: Image 1 is a photorealistic CGI render with 3D shading, specular gloss on components, lens blur bokeh, and photographic lighting \u2014 violating nearly every KOVA Press anti-pattern (no photorealistic skin/lighting, no CGI gloss, no lens blur). Image 2 employs flat matte indigo and vermilion pigment blocks on a warm cream paper background, sumi-ink style keyline contours separating chip forms cleanly, visible printmaking grain, and disciplined negative space \u2014 directly matching all five brand style invariants. The overprint where indigo and vermilion overlap produces a natural plum tone consistent with the 3-ink palette rule. Image 2 is the clear winner on both dimensions.",
+      "input_tokens": 7154,
+      "output_tokens": 305,
+      "retries": 0,
+      "estimated_cost_usd": 0.026037,
+      "judge_error": null
+    },
+    {
+      "prompt_id": "eval_18_clockwork",
+      "label_a": "self_hosted_base_prompted",
+      "label_b": "self_hosted_lora",
+      "presented_order": [
+        "self_hosted_base_prompted",
+        "self_hosted_lora"
+      ],
+      "is_repeat_reversed": true,
+      "raw_adherence_winner": "image_1",
+      "raw_style_winner": "image_1",
+      "raw_overall_winner": "image_1",
+      "adherence_winner": "self_hosted_base_prompted",
+      "style_winner": "self_hosted_base_prompted",
+      "overall_winner": "self_hosted_base_prompted",
+      "rationale": "Prompt adherence: Both images show an open pocket watch with brass clockwork gears and escapement elements. Image 1 depicts the subject with clear flat indigo and vermilion color blocks inside the watch face, an open case lid, and visible gear/escapement forms \u2014 matching the prompt well. Image 2 shows a highly detailed photorealistic movement with gears, jewels, and escapement lever, which is technically more mechanically accurate, but its photographic realism disqualifies it stylistically. On balance, Image 1 better serves the prompt within the brand's graphic language. Style consistency: Image 1 uses carved sumi-ink keyline outlines, flat matte indigo and vermilion pigment planes, a warm cream paper background, and visible ink grain \u2014 directly echoing the ukiyo-e woodblock print aesthetic of the references. The composition is disciplined with clean negative space. Image 2 is a photorealistic macro photograph with CGI-quality gloss, specular highlights, lens blur (bokeh), and 3D shading \u2014 violating every KOVA Press anti-pattern (no photorealistic lighting, no CGI gloss, no lens blur). Image 2 fails all brand style invariants entirely.",
+      "input_tokens": 7153,
+      "output_tokens": 316,
+      "retries": 0,
+      "estimated_cost_usd": 0.026199,
+      "judge_error": null
+    },
+    {
+      "prompt_id": "eval_07_server_rack",
+      "label_a": "self_hosted_base_prompted",
+      "label_b": "self_hosted_lora",
+      "presented_order": [
+        "self_hosted_lora",
+        "self_hosted_base_prompted"
+      ],
+      "is_repeat_reversed": true,
+      "raw_adherence_winner": "image_2",
+      "raw_style_winner": "image_2",
+      "raw_overall_winner": "image_2",
+      "adherence_winner": "self_hosted_base_prompted",
+      "style_winner": "self_hosted_base_prompted",
+      "overall_winner": "self_hosted_base_prompted",
+      "rationale": "Prompt adherence: Both images depict an isometric server rack with indicator lights and cables, but Image 2 more clearly shows stacked rack-mounted server units with visible orange/red blinking indicator lights and cables running along the front, matching the prompt more faithfully. Image 1 shows a more abstract, cluttered arrangement with multiple peripheral devices that dilute the single-rack focus. Style consistency: Image 2 aligns far better with KOVA Press brand invariants \u2014 it features a warm cream paper background, flat indigo and vermilion/vermilion-adjacent color planes, visible printmaking grain/texture, clean keyline contours separating forms, and disciplined negative space. The vermilion splatter at the base echoes the overprint quality of the reference woodblock prints. Image 1 is a direct anti-pattern violation: it uses CGI gloss, photorealistic 3D lighting with blue neon glow, lens-style atmospheric depth, and no paper texture \u2014 essentially the opposite of the brand's matte flat-plane sumi ink aesthetic seen in the Hokusai and Hiroshige references.",
+      "input_tokens": 7152,
+      "output_tokens": 290,
+      "retries": 0,
+      "estimated_cost_usd": 0.025806,
+      "judge_error": null
+    },
+    {
+      "prompt_id": "eval_20_circuit_board",
+      "label_a": "self_hosted_base_prompted",
+      "label_b": "self_hosted_lora",
+      "presented_order": [
+        "self_hosted_base_prompted",
+        "self_hosted_lora"
+      ],
+      "is_repeat_reversed": true,
+      "raw_adherence_winner": "image_2",
+      "raw_style_winner": "image_1",
+      "raw_overall_winner": "image_1",
+      "adherence_winner": "self_hosted_lora",
+      "style_winner": "self_hosted_base_prompted",
+      "overall_winner": "self_hosted_base_prompted",
+      "rationale": "Prompt adherence: Image 2 more literally depicts a macro overhead circuit board with copper traces, microchips, and surface-mount components, though it uses a tilted angle rather than true overhead. Image 1 shows a stylized circuit board from overhead with traces and chip-like rectangles, clearly readable as the subject. Both address the prompt, but Image 2 is more photorealistic and detailed in component representation. Style consistency: Image 1 decisively wins. It employs flat matte indigo and vermilion pigment blocks, sumi-ink keyline contours separating forms cleanly, warm cream paper background with visible printmaking grain, disciplined graphic composition with clean negative space, and zero photorealistic lighting or CGI gloss \u2014 all core KOVA Press invariants. Image 2 is a photorealistic CGI render with lens blur (bokeh), 3D shading, specular highlights, and gloss \u2014 violating every brand anti-pattern listed. Overall winner: Image 1, because style fidelity to KOVA Press is the primary brand requirement, and Image 1 satisfies it comprehensively while still being recognizable as a circuit board composition.",
+      "input_tokens": 7154,
+      "output_tokens": 304,
+      "retries": 0,
+      "estimated_cost_usd": 0.026022,
+      "judge_error": null
+    },
+    {
+      "prompt_id": "eval_14_chess_window",
+      "label_a": "self_hosted_base_prompted",
+      "label_b": "self_hosted_lora",
+      "presented_order": [
+        "self_hosted_lora",
+        "self_hosted_base_prompted"
+      ],
+      "is_repeat_reversed": true,
+      "raw_adherence_winner": "image_2",
+      "raw_style_winner": "image_2",
+      "raw_overall_winner": "image_2",
+      "adherence_winner": "self_hosted_base_prompted",
+      "style_winner": "self_hosted_base_prompted",
+      "overall_winner": "self_hosted_base_prompted",
+      "rationale": "Prompt adherence: Image 1 shows a chessboard with two kings and a knight \u2014 not two rooks \u2014 and the arched window is blurred in the background rather than compositionally integrated. Image 2 shows a chessboard with pieces including a knight and what read as rook-type pieces in front of a clearly rendered arched window, satisfying the prompt more faithfully. Style consistency: Image 1 is a photorealistic CGI render with volumetric lighting, lens blur, 3D shading, and glossy surfaces \u2014 directly violating every KOVA Press anti-pattern (no photorealistic lighting, no CGI gloss, no lens blur). Image 2 uses flat indigo and vermilion pigment blocks, carved sumi-ink keyline contours separating forms cleanly, visible woodblock grain texture on a warm cream paper background, and disciplined negative space \u2014 closely matching all brand style invariants drawn from the ukiyo-e woodblock references. Image 2 is the clear winner on both dimensions.",
+      "input_tokens": 7158,
+      "output_tokens": 272,
+      "retries": 0,
+      "estimated_cost_usd": 0.025554,
+      "judge_error": null
+    },
+    {
+      "prompt_id": "eval_08_turntable",
+      "label_a": "self_hosted_base_prompted",
+      "label_b": "self_hosted_lora",
+      "presented_order": [
+        "self_hosted_lora",
+        "self_hosted_base_prompted"
+      ],
+      "is_repeat_reversed": true,
+      "raw_adherence_winner": "image_2",
+      "raw_style_winner": "image_2",
+      "raw_overall_winner": "image_2",
+      "adherence_winner": "self_hosted_base_prompted",
+      "style_winner": "self_hosted_base_prompted",
+      "overall_winner": "self_hosted_base_prompted",
+      "rationale": "Prompt adherence: Image 2 clearly depicts a direct-drive turntable (visible platter edge detailing consistent with direct-drive design) alongside stacked record sleeves positioned beside it, matching the prompt precisely. Image 1 shows a suitcase-style belt-drive portable turntable with records scattered around rather than cleanly stacked beside it, and the subject is less faithful to 'direct-drive' specificity. Style consistency: Image 2 strongly aligns with KOVA Press brand invariants \u2014 it uses a flat indigo and vermilion/orange-red two-color palette on a warm cream background, clear sumi-ink keyline contours separating forms, matte flat color planes with visible grain/texture, disciplined negative space, and a red seal stamp echoing the ukiyo-e reference aesthetic. Image 1 is a photorealistic photograph with CGI-quality gloss, photographic lighting, lens depth-of-field blur, and three-dimensional shading \u2014 violating every anti-pattern listed in the brand guidelines. Image 2 is the clear winner on both dimensions.",
+      "input_tokens": 7153,
+      "output_tokens": 288,
+      "retries": 0,
+      "estimated_cost_usd": 0.025779,
+      "judge_error": null
+    },
+    {
+      "prompt_id": "eval_16_typewriter",
+      "label_a": "self_hosted_base_prompted",
+      "label_b": "self_hosted_lora",
+      "presented_order": [
+        "self_hosted_lora",
+        "self_hosted_base_prompted"
+      ],
+      "is_repeat_reversed": true,
+      "raw_adherence_winner": "image_2",
+      "raw_style_winner": "image_2",
+      "raw_overall_winner": "image_2",
+      "adherence_winner": "self_hosted_base_prompted",
+      "style_winner": "self_hosted_base_prompted",
+      "overall_winner": "self_hosted_base_prompted",
+      "rationale": "Prompt adherence: Both images show a vintage mechanical typewriter with round keycaps and a blank sheet of paper. Image 1 is a photorealistic photograph meeting the subject requirements, but Image 2 renders the same subject as a flat graphic illustration with clearly visible round keycaps on stems and a blank paper sheet, matching the prompt equally well or better in graphic terms. Style consistency: Image 1 is a photorealistic photograph with natural wood-grain background, photographic lighting, lens perspective, and 3D shading \u2014 all explicitly listed as anti-patterns for KOVA Press. Image 2 uses flat matte indigo/dark-teal body blocks, a vermilion/orange-red ground plane as a flat ink wash, cream paper background, clean sumi-style keyline contours separating forms, and a disciplined negative-space composition on warm cream \u2014 closely mirroring the ukiyo-e woodblock references in palette (indigo body, vermilion surface plane, cream ground), flat planes without photorealistic shading, and printmaking graphic sensibility. While Image 2 is not a perfect match (the keycaps read as gold/cream rather than pure indigo/vermilion, and some CGI-adjacent smoothness remains), it is vastly more aligned with the brand style invariants than Image 1's photographic realism.",
+      "input_tokens": 7154,
+      "output_tokens": 342,
+      "retries": 0,
+      "estimated_cost_usd": 0.026592,
+      "judge_error": null
+    }
+  ],
+  "embedding_metrics": [
+    {
+      "prompt_id": "eval_01_lighthouse",
+      "candidate": "self_hosted_base_prompted",
+      "clip_score": 0.6523,
+      "dino_style_similarity": 0.1804
+    },
+    {
+      "prompt_id": "eval_01_lighthouse",
+      "candidate": "self_hosted_lora",
+      "clip_score": 0.8049,
+      "dino_style_similarity": 0.0448
+    },
+    {
+      "prompt_id": "eval_02_stone_arch",
+      "candidate": "self_hosted_base_prompted",
+      "clip_score": 0.7292,
+      "dino_style_similarity": 0.1198
+    },
+    {
+      "prompt_id": "eval_02_stone_arch",
+      "candidate": "self_hosted_lora",
+      "clip_score": 0.8344,
+      "dino_style_similarity": -0.0107
+    },
+    {
+      "prompt_id": "eval_03_cactus_desert",
+      "candidate": "self_hosted_base_prompted",
+      "clip_score": 0.7925,
+      "dino_style_similarity": 0.068
+    },
+    {
+      "prompt_id": "eval_03_cactus_desert",
+      "candidate": "self_hosted_lora",
+      "clip_score": 0.8589,
+      "dino_style_similarity": 0.0126
+    },
+    {
+      "prompt_id": "eval_04_windmill",
+      "candidate": "self_hosted_base_prompted",
+      "clip_score": 0.8938,
+      "dino_style_similarity": 0.1637
+    },
+    {
+      "prompt_id": "eval_04_windmill",
+      "candidate": "self_hosted_lora",
+      "clip_score": 0.8564,
+      "dino_style_similarity": 0.0572
+    },
+    {
+      "prompt_id": "eval_05_observatory",
+      "candidate": "self_hosted_base_prompted",
+      "clip_score": 0.74,
+      "dino_style_similarity": 0.2304
+    },
+    {
+      "prompt_id": "eval_05_observatory",
+      "candidate": "self_hosted_lora",
+      "clip_score": 0.9627,
+      "dino_style_similarity": 0.0387
+    },
+    {
+      "prompt_id": "eval_06_espresso",
+      "candidate": "self_hosted_base_prompted",
+      "clip_score": 0.7135,
+      "dino_style_similarity": 0.0394
+    },
+    {
+      "prompt_id": "eval_06_espresso",
+      "candidate": "self_hosted_lora",
+      "clip_score": 0.8695,
+      "dino_style_similarity": -0.0028
+    },
+    {
+      "prompt_id": "eval_07_server_rack",
+      "candidate": "self_hosted_base_prompted",
+      "clip_score": 0.8532,
+      "dino_style_similarity": 0.0467
+    },
+    {
+      "prompt_id": "eval_07_server_rack",
+      "candidate": "self_hosted_lora",
+      "clip_score": 0.8338,
+      "dino_style_similarity": -0.0059
+    },
+    {
+      "prompt_id": "eval_08_turntable",
+      "candidate": "self_hosted_base_prompted",
+      "clip_score": 0.7392,
+      "dino_style_similarity": 0.0016
+    },
+    {
+      "prompt_id": "eval_08_turntable",
+      "candidate": "self_hosted_lora",
+      "clip_score": 0.7626,
+      "dino_style_similarity": -0.0013
+    },
+    {
+      "prompt_id": "eval_09_cargo_bike",
+      "candidate": "self_hosted_base_prompted",
+      "clip_score": 0.8394,
+      "dino_style_similarity": 0.0188
+    },
+    {
+      "prompt_id": "eval_09_cargo_bike",
+      "candidate": "self_hosted_lora",
+      "clip_score": 0.8026,
+      "dino_style_similarity": -0.0076
+    },
+    {
+      "prompt_id": "eval_10_robotic_arm",
+      "candidate": "self_hosted_base_prompted",
+      "clip_score": 0.8237,
+      "dino_style_similarity": -0.0054
+    },
+    {
+      "prompt_id": "eval_10_robotic_arm",
+      "candidate": "self_hosted_lora",
+      "clip_score": 0.9428,
+      "dino_style_similarity": -0.0055
+    },
+    {
+      "prompt_id": "eval_11_three_lanterns",
+      "candidate": "self_hosted_base_prompted",
+      "clip_score": 0.6913,
+      "dino_style_similarity": 0.071
+    },
+    {
+      "prompt_id": "eval_11_three_lanterns",
+      "candidate": "self_hosted_lora",
+      "clip_score": 0.8985,
+      "dino_style_similarity": 0.0738
+    },
+    {
+      "prompt_id": "eval_12_cat_on_books",
+      "candidate": "self_hosted_base_prompted",
+      "clip_score": 1.0162,
+      "dino_style_similarity": 0.1093
+    },
+    {
+      "prompt_id": "eval_12_cat_on_books",
+      "candidate": "self_hosted_lora",
+      "clip_score": 0.9853,
+      "dino_style_similarity": 0.1037
+    },
+    {
+      "prompt_id": "eval_13_split_horizon",
+      "candidate": "self_hosted_base_prompted",
+      "clip_score": 0.9508,
+      "dino_style_similarity": 0.088
+    },
+    {
+      "prompt_id": "eval_13_split_horizon",
+      "candidate": "self_hosted_lora",
+      "clip_score": 0.9276,
+      "dino_style_similarity": 0.0872
+    },
+    {
+      "prompt_id": "eval_14_chess_window",
+      "candidate": "self_hosted_base_prompted",
+      "clip_score": 0.7752,
+      "dino_style_similarity": 0.0441
+    },
+    {
+      "prompt_id": "eval_14_chess_window",
+      "candidate": "self_hosted_lora",
+      "clip_score": 0.8233,
+      "dino_style_similarity": -0.0098
+    },
+    {
+      "prompt_id": "eval_15_tram_bridge",
+      "candidate": "self_hosted_base_prompted",
+      "clip_score": 1.0074,
+      "dino_style_similarity": 0.1116
+    },
+    {
+      "prompt_id": "eval_15_tram_bridge",
+      "candidate": "self_hosted_lora",
+      "clip_score": 1.0106,
+      "dino_style_similarity": 0.1502
+    },
+    {
+      "prompt_id": "eval_16_typewriter",
+      "candidate": "self_hosted_base_prompted",
+      "clip_score": 0.8054,
+      "dino_style_similarity": 0.0193
+    },
+    {
+      "prompt_id": "eval_16_typewriter",
+      "candidate": "self_hosted_lora",
+      "clip_score": 0.8709,
+      "dino_style_similarity": 0.0133
+    },
+    {
+      "prompt_id": "eval_17_monstera",
+      "candidate": "self_hosted_base_prompted",
+      "clip_score": 0.5927,
+      "dino_style_similarity": 0.1007
+    },
+    {
+      "prompt_id": "eval_17_monstera",
+      "candidate": "self_hosted_lora",
+      "clip_score": 0.8351,
+      "dino_style_similarity": -0.0093
+    },
+    {
+      "prompt_id": "eval_18_clockwork",
+      "candidate": "self_hosted_base_prompted",
+      "clip_score": 0.6126,
+      "dino_style_similarity": 0.0152
+    },
+    {
+      "prompt_id": "eval_18_clockwork",
+      "candidate": "self_hosted_lora",
+      "clip_score": 0.8345,
+      "dino_style_similarity": -0.006
+    },
+    {
+      "prompt_id": "eval_19_sailing_rigging",
+      "candidate": "self_hosted_base_prompted",
+      "clip_score": 0.6158,
+      "dino_style_similarity": 0.0616
+    },
+    {
+      "prompt_id": "eval_19_sailing_rigging",
+      "candidate": "self_hosted_lora",
+      "clip_score": 0.8152,
+      "dino_style_similarity": -0.0005
+    },
+    {
+      "prompt_id": "eval_20_circuit_board",
+      "candidate": "self_hosted_base_prompted",
+      "clip_score": 0.7789,
+      "dino_style_similarity": 0.0284
+    },
+    {
+      "prompt_id": "eval_20_circuit_board",
+      "candidate": "self_hosted_lora",
+      "clip_score": 0.7698,
+      "dino_style_similarity": -0.0081
+    }
+  ],
+  "grid_path": "artifacts/eval/eval_grid.png"
+}
